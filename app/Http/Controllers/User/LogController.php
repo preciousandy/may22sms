@@ -19,6 +19,41 @@ class LogController extends Controller
 {
     public function index()
     {
+        // Track signed-in user opening Buy Logs today for Admin Buy Logs Analytics
+        try {
+            if (auth()->check() && \Illuminate\Support\Facades\Schema::hasTable('settings')) {
+                $todayKey = now()->toDateString();
+                $uid = (int) auth()->id();
+                $raw = (string) (\App\Models\Setting::where('key', 'buy_logs_analytics_daily')->value('value') ?? '');
+                $data = $raw !== '' ? json_decode($raw, true) : [];
+                if (! is_array($data)) {
+                    $data = [];
+                }
+                if (! isset($data[$todayKey]) || ! is_array($data[$todayKey])) {
+                    $data[$todayKey] = ['users' => [], 'opens' => 0];
+                }
+                $usersList = array_map('intval', (array) ($data[$todayKey]['users'] ?? []));
+                if (! in_array($uid, $usersList, true)) {
+                    $usersList[] = $uid;
+                }
+                $data[$todayKey]['users'] = $usersList;
+                $data[$todayKey]['opens'] = ((int) ($data[$todayKey]['opens'] ?? 0)) + 1;
+
+                // Keep last 60 days to stay lightweight
+                if (count($data) > 60) {
+                    ksort($data);
+                    $data = array_slice($data, -60, 60, true);
+                }
+
+                \App\Models\Setting::updateOrCreate(
+                    ['key' => 'buy_logs_analytics_daily'],
+                    ['value' => json_encode($data)]
+                );
+            }
+        } catch (\Throwable $e) {
+            // Non-blocking analytics
+        }
+
         $logItems = LogItem::where('is_active', true)
             ->withCount(['credentials as available_stock' => function ($query) {
                 $query->where('is_sold', false);

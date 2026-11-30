@@ -103,6 +103,429 @@
         </div>
     </div>
 
+    <!-- =========================================================================
+         1. QUICK STATS (12-Card 3x4 Grid with NGN Totals & Live Activity Counts)
+         ========================================================================= -->
+    <div>
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h2 class="text-sm font-black text-gray-900 uppercase tracking-wider">Quick Stats</h2>
+                <p class="text-[11px] font-semibold text-gray-500">Overview &amp; live platform metrics (1 USD = ₦{{ number_format((float) ($ngnPerUsd ?? 1500), 2) }})</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- 1. Users -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Users</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) ($totalUsers ?? 0)) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">{{ number_format((int) ($todayUsers ?? 0)) }} joined today</div>
+                </div>
+            </div>
+
+            <!-- 2. Active Users -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Active Users</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) ($activeUsers15m ?? 0)) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Last 15 minutes</div>
+                </div>
+            </div>
+
+            <!-- 3. Today Net Spend -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Today Net Spend</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">₦{{ number_format((float) ($todayNetSpendNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">{{ number_format((int) ($todaySuccessfulOrdersCount ?? 0)) }} successful orders today</div>
+                </div>
+            </div>
+
+            <!-- 4. Weekly Net Spend (7d) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Weekly Net Spend (7d)</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">₦{{ number_format((float) ($weekNetSpendNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">{{ number_format((int) ($weekSuccessfulOrdersCount ?? 0)) }} successful orders (7d)</div>
+                </div>
+            </div>
+
+            <!-- 5. Number Purchases -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Number Purchases</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) ($allTimeSmsTotalCount ?? 0)) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">All time</div>
+                </div>
+            </div>
+
+            <!-- 6. Boost Orders -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Boost Orders</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) ($allTimeBoostTotalCount ?? 0)) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">All time</div>
+                </div>
+            </div>
+
+            <!-- 7. Services (Boost Catalog) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Services</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) ($boostCatalogCount ?? 0)) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Boost catalog</div>
+                </div>
+            </div>
+
+            <!-- 8. Daily Logins -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0d9488] border border-teal-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Daily Logins</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) ($todayLogins ?? 0)) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Today</div>
+                </div>
+            </div>
+
+            <!-- 9. Buy Logs Users -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 11h14l1 12H4L5 11z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Buy Logs Users</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) ($buyLogsUsersToday ?? 0)) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Opened today</div>
+                </div>
+            </div>
+
+            <!-- 10. Utility & Logs Orders Today -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Logs &amp; VTU Orders</div>
+                    <div class="text-2xl font-black text-gray-900 tracking-tight mt-0.5">{{ number_format((int) (($todayLogsCount ?? 0) + ($todayUtilityCount ?? 0))) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Today</div>
+                </div>
+            </div>
+
+            <!-- 11. Total Deposits -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Total Deposits</div>
+                    <div class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-0.5">₦{{ number_format((float) ($allTimeDepositsNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">All time</div>
+                </div>
+            </div>
+
+            <!-- 12. Today Deposits -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-xs flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0d9488] border border-teal-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-gray-500">Today Deposits</div>
+                    <div class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-0.5">₦{{ number_format((float) ($todayDepositsNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         2. DAILY SPEND & CUSTOMER ACTIVITY FEED
+         ========================================================================= -->
+    <div id="daily-spend-activity-feed" class="bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden">
+        <!-- Feed Header & Filter Controls -->
+        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+            <div>
+                <h2 class="text-sm sm:text-base font-black text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                    <span class="text-blue-600 font-black">$</span>
+                    <span>DAILY SPEND &amp; CUSTOMER ACTIVITY FEED</span>
+                </h2>
+                <p class="text-[11px] font-semibold text-gray-500 mt-0.5">
+                    Live chronological log of verified customer spends, deposits, and orders across the platform (failed &amp; refunded attempts excluded from Net Spend).
+                </p>
+            </div>
+
+            <form method="GET" action="/admin/dashboard#daily-spend-activity-feed" class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-black uppercase text-gray-400">PERIOD:</span>
+                    <select name="feed_period" onchange="this.form.submit()" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-800 bg-white">
+                        <option value="today" {{ ($feedPeriod ?? '7d') === 'today' ? 'selected' : '' }}>📅 Today</option>
+                        <option value="yesterday" {{ ($feedPeriod ?? '7d') === 'yesterday' ? 'selected' : '' }}>📅 Yesterday</option>
+                        <option value="7d" {{ ($feedPeriod ?? '7d') === '7d' ? 'selected' : '' }}>📅 Past 7 Days (1 Week)</option>
+                        <option value="30d" {{ ($feedPeriod ?? '7d') === '30d' ? 'selected' : '' }}>📅 Past 30 Days (1 Month)</option>
+                        <option value="all" {{ ($feedPeriod ?? '7d') === 'all' ? 'selected' : '' }}>📅 All Time</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-black uppercase text-gray-400">TYPE:</span>
+                    <select name="feed_type" onchange="this.form.submit()" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-800 bg-white">
+                        <option value="all" {{ ($feedType ?? 'all') === 'all' ? 'selected' : '' }}>🌐 All Activity (Purchases &amp; Deposits)</option>
+                        <option value="purchase" {{ ($feedType ?? 'all') === 'purchase' ? 'selected' : '' }}>🛒 Purchases Only (Net Spend)</option>
+                        <option value="deposit" {{ ($feedType ?? 'all') === 'deposit' ? 'selected' : '' }}>💰 Deposits Only (Wallet Funding)</option>
+                        <option value="refund" {{ ($feedType ?? 'all') === 'refund' ? 'selected' : '' }}>↩️ Refunds &amp; Reversals Only</option>
+                    </select>
+                </div>
+
+                <select name="feed_category" onchange="this.form.submit()" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-800 bg-white">
+                    <option value="all" {{ ($feedCategory ?? 'all') === 'all' ? 'selected' : '' }}>All Categories</option>
+                    <option value="sms" {{ ($feedCategory ?? 'all') === 'sms' ? 'selected' : '' }}>Virtual SMS</option>
+                    <option value="logs" {{ ($feedCategory ?? 'all') === 'logs' ? 'selected' : '' }}>Account Log</option>
+                    <option value="boost" {{ ($feedCategory ?? 'all') === 'boost' ? 'selected' : '' }}>Social Boost</option>
+                    <option value="utility" {{ ($feedCategory ?? 'all') === 'utility' ? 'selected' : '' }}>Utilities &amp; VTU (Data/Airtime/Bills)</option>
+                    <option value="funding" {{ ($feedCategory ?? 'all') === 'funding' ? 'selected' : '' }}>Wallet Funding</option>
+                    <option value="refund" {{ ($feedCategory ?? 'all') === 'refund' ? 'selected' : '' }}>Refund / Reversal</option>
+                </select>
+
+                <input type="text" name="feed_q" value="{{ $feedSearch ?? '' }}" placeholder="Search customer, item, ref..."
+                       class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-800 bg-white w-44 sm:w-52">
+
+                <button type="submit" class="px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                    <span>↻</span> <span>Refresh</span>
+                </button>
+
+                <a href="{{ request()->fullUrlWithQuery(['export_feed' => 'csv']) }}"
+                   class="px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs flex items-center gap-1">
+                    <span>⬇</span> <span>Export</span>
+                </a>
+            </form>
+        </div>
+
+        <!-- 4 Period Summary KPI Boxes (with Colored Left Borders) -->
+        <div class="p-5 sm:p-6 bg-gray-50/40 border-b border-gray-100 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <!-- Box 1: Net Spend -->
+                <div class="bg-white rounded-xl p-4 border border-gray-200/80 border-l-4 border-l-emerald-500 shadow-2xs">
+                    <div class="text-[11px] font-bold text-gray-500">Net Spend ({{ $periodLabel ?? 'Past 7 Days' }})</div>
+                    <div class="text-xl sm:text-2xl font-black text-emerald-600 mt-1">₦{{ number_format((float) ($periodNetSpendNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-1">{{ number_format((int) ($periodPurchasesCount ?? 0)) }} successful purchases &bull; Excludes failed</div>
+                </div>
+
+                <!-- Box 2: Deposits -->
+                <div class="bg-white rounded-xl p-4 border border-gray-200/80 border-l-4 border-l-blue-500 shadow-2xs">
+                    <div class="text-[11px] font-bold text-gray-500">Deposits ({{ $periodLabel ?? 'Past 7 Days' }})</div>
+                    <div class="text-xl sm:text-2xl font-black text-blue-600 mt-1">₦{{ number_format((float) ($periodDepositsNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-1">{{ number_format((int) ($periodDepositsCount ?? 0)) }} wallet fundings</div>
+                </div>
+
+                <!-- Box 3: Refunds in Period -->
+                <div class="bg-white rounded-xl p-4 border border-gray-200/80 border-l-4 border-l-amber-500 shadow-2xs">
+                    <div class="text-[11px] font-bold text-gray-500">Refunds in Period</div>
+                    <div class="text-xl sm:text-2xl font-black text-amber-600 mt-1">₦{{ number_format((float) ($periodRefundsNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-1">{{ number_format((int) ($periodRefundsCount ?? 0)) }} failed/cancelled returned</div>
+                </div>
+
+                <!-- Box 4: Net Cashflow / Volume -->
+                <div class="bg-white rounded-xl p-4 border border-gray-200/80 border-l-4 border-l-teal-500 shadow-2xs">
+                    <div class="text-[11px] font-bold text-gray-500">Net Cashflow / Volume</div>
+                    <div class="text-xl sm:text-2xl font-black text-[#0d9488] mt-1">₦{{ number_format((float) ($periodDepositsNgn ?? 0), 2) }}</div>
+                    <div class="text-[11px] font-semibold text-gray-400 mt-1">Actual wallet inflow &bull; Excludes purchase refunds</div>
+                </div>
+            </div>
+
+            <!-- Quick Horizontal Comparison Bar -->
+            <div class="bg-white rounded-xl px-4 py-2.5 border border-gray-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+                    <span>
+                        <strong class="text-gray-700">Today's Net Spend:</strong>
+                        <span class="font-black text-emerald-600">₦{{ number_format((float) ($todayNetSpendNgn ?? 0), 2) }}</span>
+                        <span class="text-blue-600 font-semibold">(₦{{ number_format((float) ($todayDepositsNgn ?? 0), 2) }} dep)</span>
+                    </span>
+                    <span>
+                        <strong class="text-gray-700">Past 7 Days:</strong>
+                        <span class="font-black text-emerald-600">₦{{ number_format((float) ($weekNetSpendNgn ?? 0), 2) }}</span>
+                        <span class="text-blue-600 font-semibold">(₦{{ number_format((float) ($weekDepositsNgn ?? 0), 2) }} dep)</span>
+                    </span>
+                    <span>
+                        <strong class="text-gray-700">All-Time Net Spend:</strong>
+                        <span class="font-black text-purple-600">₦{{ number_format((float) ($allTimeNetSpendNgn ?? 0), 2) }}</span>
+                        <span class="text-blue-600 font-semibold">(₦{{ number_format((float) ($allTimeDepositsNgn ?? 0), 2) }} dep)</span>
+                    </span>
+                </div>
+                <div class="text-gray-500 font-bold shrink-0">
+                    {{ number_format((int) ($todaySuccessfulOrdersCount ?? 0)) }} completed today
+                </div>
+            </div>
+        </div>
+
+        <!-- Chronological Activity Feed Table -->
+        <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+            <table class="min-w-full text-xs">
+                <thead class="bg-gray-50/90 sticky top-0 z-10 border-b border-gray-200 text-[10px] font-black uppercase tracking-wider text-gray-500">
+                    <tr>
+                        <th class="text-left px-5 py-3.5">CUSTOMER</th>
+                        <th class="text-left px-4 py-3.5">TYPE</th>
+                        <th class="text-left px-4 py-3.5">ITEM / SERVICE / CHANNEL</th>
+                        <th class="text-left px-4 py-3.5">CATEGORY</th>
+                        <th class="text-left px-4 py-3.5">AMOUNT (NGN)</th>
+                        <th class="text-left px-4 py-3.5">STATUS</th>
+                        <th class="text-left px-4 py-3.5">DATE &amp; TIME</th>
+                        <th class="text-left px-5 py-3.5">REFERENCE</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse(($dailySpendFeed ?? []) as $item)
+                        @php
+                            $actType = (string) ($item->activity_type ?? 'purchase');
+                            $amtNgn = round(((float) ($item->amount_usd ?? 0)) * ((float) ($ngnPerUsd ?? 1500)), 2);
+                            $emailStr = (string) ($item->user_email ?? 'customer@may22sim.com');
+                            $handleStr = (string) ($item->user_name ?: explode('@', $emailStr)[0]);
+                        @endphp
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <!-- CUSTOMER -->
+                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                <div class="font-black text-gray-900">{{ $emailStr }}</div>
+                                <div class="text-[11px] font-semibold text-gray-400">({{ '@' . Str::slug($handleStr, '') }})</div>
+                            </td>
+
+                            <!-- TYPE -->
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                @if($actType === 'deposit')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-black text-[11px]">
+                                        <span>💰</span> <span>Deposit</span>
+                                    </span>
+                                @elseif($actType === 'refund')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-black text-[11px]">
+                                        <span>↩️</span> <span>Refund</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-black text-[11px]">
+                                        <span>🛒</span> <span>Purchase</span>
+                                    </span>
+                                @endif
+                            </td>
+
+                            <!-- ITEM / SERVICE / CHANNEL -->
+                            <td class="px-4 py-3.5 font-extrabold text-gray-900">
+                                {{ $item->item_title }}
+                            </td>
+
+                            <!-- CATEGORY -->
+                            <td class="px-4 py-3.5 whitespace-nowrap font-semibold text-gray-600">
+                                {{ $item->category_label }}
+                            </td>
+
+                            <!-- AMOUNT (NGN) -->
+                            <td class="px-4 py-3.5 whitespace-nowrap font-black">
+                                @if($actType === 'deposit')
+                                    <span class="text-emerald-600">+₦{{ number_format($amtNgn, 2) }}</span>
+                                @elseif($actType === 'refund')
+                                    <span class="text-amber-600">+₦{{ number_format($amtNgn, 2) }}</span>
+                                @else
+                                    <span class="text-blue-600">₦{{ number_format($amtNgn, 2) }}</span>
+                                @endif
+                            </td>
+
+                            <!-- STATUS -->
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                @if($actType === 'deposit')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-black text-[11px]">
+                                        <span>✓</span> <span>Success</span>
+                                    </span>
+                                @elseif($actType === 'refund')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-black text-[11px]">
+                                        <span>↩</span> <span>Refunded</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-black text-[11px]">
+                                        <span>✓</span> <span>Completed</span>
+                                    </span>
+                                @endif
+                            </td>
+
+                            <!-- DATE & TIME -->
+                            <td class="px-4 py-3.5 whitespace-nowrap font-mono text-[11px] font-semibold text-gray-500">
+                                {{ $item->created_at ? \Illuminate\Support\Carbon::parse($item->created_at)->format('Y-m-d H:i:s') : '—' }}
+                            </td>
+
+                            <!-- REFERENCE -->
+                            <td class="px-5 py-3.5 whitespace-nowrap font-mono text-[11px] text-gray-500">
+                                {{ $item->reference }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-6 py-12 text-center text-gray-400 font-bold">
+                                No matching activity found for the selected period and filters.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if(isset($dailySpendFeed) && method_exists($dailySpendFeed, 'links'))
+            <div class="px-6 py-4 border-t border-gray-100 bg-slate-50/50">
+                {{ $dailySpendFeed->onEachSide(1)->links() }}
+            </div>
+        @endif
+    </div>
+
+    <!-- =========================================================================
+         3. BUY LOGS ANALYTICS
+         ========================================================================= -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200/90 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-100">
+            <div>
+                <h2 class="text-xs font-black uppercase tracking-wider text-gray-500">BUY LOGS ANALYTICS</h2>
+                <p class="text-xs font-semibold text-gray-600 mt-0.5">Shows how many signed-in users opened Buy Logs today.</p>
+            </div>
+            <a href="/admin/dashboard" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 font-bold text-xs transition self-start sm:self-auto">
+                Refresh Count
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+            <div class="rounded-2xl border border-gray-200/80 p-4 bg-gray-50/40">
+                <div class="text-[11px] font-bold text-gray-500">Today's Users</div>
+                <div class="text-2xl font-black text-gray-900 mt-1">{{ number_format((int) ($buyLogsUsersToday ?? 0)) }}</div>
+                <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Unique signed-in users today ({{ now()->toDateString() }})</div>
+            </div>
+            <div class="rounded-2xl border border-gray-200/80 p-4 bg-gray-50/40">
+                <div class="text-[11px] font-bold text-gray-500">Highest Day</div>
+                <div class="text-2xl font-black text-gray-900 mt-1">{{ number_format((int) ($buyLogsHighestDayCount ?? 0)) }}</div>
+                <div class="text-[11px] font-semibold text-gray-400 mt-0.5">Peak daily Buy Logs users ({{ $buyLogsHighestDayDate ?? now()->toDateString() }})</div>
+            </div>
+            <div class="rounded-2xl border border-gray-200/80 p-4 bg-gray-50/40">
+                <div class="text-[11px] font-bold text-gray-500">Total Opens</div>
+                <div class="text-2xl font-black text-gray-900 mt-1">{{ number_format((int) ($buyLogsTotalOpens ?? 0)) }}</div>
+                <div class="text-[11px] font-semibold text-gray-400 mt-0.5">{{ number_format((int) ($buyLogsOpensToday ?? 0)) }} opens today &bull; {{ number_format((int) ($allTimeLogsCount ?? 0)) }} completed orders</div>
+            </div>
+        </div>
+    </div>
+
     <!-- 4 Primary Financial & Operational Master Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
         
