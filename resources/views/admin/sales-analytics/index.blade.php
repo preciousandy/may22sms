@@ -15,6 +15,22 @@
 @endphp
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+    .sa-kpi-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 1rem; }
+    .sa-chart-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 1.5rem; }
+    .sa-split-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 1.5rem; }
+    @media (min-width: 640px) {
+        .sa-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+        .sa-split-grid { grid-template-columns: 5fr 7fr; }
+        .sa-report-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 1.5rem; }
+    }
+    @media (min-width: 1280px) {
+        .sa-kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .sa-chart-grid { grid-template-columns: 2fr 1fr; }
+    }
+</style>
 
 <div x-data="salesProfitAnalyticsApp({
         chartSeries: @js($chartSeries),
@@ -206,7 +222,7 @@
     <!-- =====================================================================
          SECTION 2: FIVE EXECUTIVE FINANCIAL SUMMARY KPI CARDS
          ===================================================================== -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+    <div class="sa-kpi-grid">
         <!-- Card 1: Total Sales -->
         <div class="bg-white rounded-3xl p-5 border border-gray-200/90 border-t-4 border-t-blue-600 shadow-xs flex flex-col justify-between">
             <div>
@@ -341,9 +357,9 @@
     <!-- =====================================================================
          SECTION 3: SALES VS API SPEND & PROFIT CHART + REVENUE SHARE DONUT
          ===================================================================== -->
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <div class="sa-chart-grid">
         <!-- Left (2 Cols): Interactive Sales vs API Spend & Profit Chart -->
-        <div class="xl:col-span-2 bg-white rounded-3xl p-5 sm:p-7 border border-gray-200/90 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border border-gray-200/90 shadow-sm flex flex-col justify-between">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-100">
                 <div>
                     <h2 class="text-base sm:text-lg font-black text-gray-900 tracking-tight">
@@ -462,9 +478,9 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div class="sa-split-grid items-start">
             <!-- Left Col: Service Selector & Target Inputs -->
-            <div class="space-y-4 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
+            <div class="space-y-4 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 min-w-0">
                 <div>
                     <label class="block text-xs font-black uppercase text-gray-600 mb-1.5">1. Select API or Service to Simulate</label>
                     <select x-model="sim.selectedApiId" @change="onSimulatorApiSelect()"
@@ -521,7 +537,7 @@
             </div>
 
             <!-- Right Col: Side-by-Side Comparison & "Launch This Price to Database" -->
-            <div class="space-y-5">
+            <div class="space-y-5 min-w-0">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <!-- Current Profit Card -->
                     <div class="rounded-2xl border border-gray-200 p-4 bg-white">
@@ -758,9 +774,9 @@
     <!-- =====================================================================
          SECTION 6: SERVICE PROFITABILITY REPORTS & PRICING CHANGE AUDIT LOGS
          ===================================================================== -->
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <div class="sa-report-grid space-y-6 lg:space-y-0">
         <!-- Left Col: Detailed Service Profitability Report Table -->
-        <div class="bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden min-w-0">
             <div class="p-5 sm:p-6 border-b border-gray-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-black text-gray-900">Detailed Service Profitability Reports</h3>
@@ -807,7 +823,7 @@
         </div>
 
         <!-- Right Col: Pricing Change Audit Log History -->
-        <div class="bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden flex flex-col">
+        <div class="bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden flex flex-col min-w-0">
             <div class="p-5 sm:p-6 border-b border-gray-100">
                 <h3 class="text-base font-black text-gray-900">📜 Pricing &amp; Markup Change Audit Trail</h3>
                 <p class="text-xs font-semibold text-gray-500 mt-0.5">Permanent log of administrator price &amp; markup updates</p>
