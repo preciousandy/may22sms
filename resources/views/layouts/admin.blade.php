@@ -94,6 +94,14 @@ x-init="
                     Dashboard
                 </a>
 
+                <a href="/admin/sales-analytics" class="flex items-center justify-between px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition {{ $isActive('admin/sales-analytics') ? 'bg-[#0d9488] text-white shadow-lg shadow-teal-900/30' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                    <span class="flex items-center">
+                        <svg class="w-4 h-4 mr-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span>Sales &amp; Profit P&amp;L</span>
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-400 text-gray-950">P&amp;L</span>
+                </a>
+
                 @if($can('orders'))
                     <a href="/admin/orders" @click="markAttended('orders', {{ $navCounts['orders'] }})" class="flex items-center justify-between px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition {{ $isActive('admin/orders') ? 'bg-[#0d9488] text-white shadow-lg shadow-teal-900/30' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
                         <span class="flex items-center">

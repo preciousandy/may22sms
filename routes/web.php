@@ -287,6 +287,8 @@ Route::middleware(['auth', CheckAccountStatus::class])->group(function () {
 // Admin Protected Routes
 Route::middleware(['auth', CheckAccountStatus::class, 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/sales-analytics', [\App\Http\Controllers\Admin\SalesAnalyticsController::class, 'index'])->name('admin.sales-analytics.index');
+    Route::post('/sales-analytics/launch-price', [\App\Http\Controllers\Admin\SalesAnalyticsController::class, 'launchPrice'])->name('admin.sales-analytics.launch-price');
     
     // Save Small Small Admin Management
     Route::get('/savings', [\App\Http\Controllers\Admin\SavingsController::class, 'index'])->name('admin.savings.index');
