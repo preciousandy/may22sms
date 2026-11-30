@@ -147,3 +147,4 @@ class SalesAnalyticsServiceTest extends TestCase
         $this->assertEquals('Increase SMS markup from 10% to 25%', $history[0]['reason']);
     }
 }
+

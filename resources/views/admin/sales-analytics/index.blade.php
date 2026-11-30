@@ -462,9 +462,9 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Left 5 Cols: Service Selector & Target Inputs -->
-            <div class="lg:col-span-5 space-y-4 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <!-- Left Col: Service Selector & Target Inputs -->
+            <div class="space-y-4 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80">
                 <div>
                     <label class="block text-xs font-black uppercase text-gray-600 mb-1.5">1. Select API or Service to Simulate</label>
                     <select x-model="sim.selectedApiId" @change="onSimulatorApiSelect()"
@@ -520,8 +520,8 @@
                 </div>
             </div>
 
-            <!-- Right 7 Cols: Side-by-Side Comparison & "Launch This Price to Database" -->
-            <div class="lg:col-span-7 space-y-5">
+            <!-- Right Col: Side-by-Side Comparison & "Launch This Price to Database" -->
+            <div class="space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <!-- Current Profit Card -->
                     <div class="rounded-2xl border border-gray-200 p-4 bg-white">
@@ -758,9 +758,9 @@
     <!-- =====================================================================
          SECTION 6: SERVICE PROFITABILITY REPORTS & PRICING CHANGE AUDIT LOGS
          ===================================================================== -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <!-- Left 7 Cols: Detailed Service Profitability Report Table -->
-        <div class="xl:col-span-7 bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Left Col: Detailed Service Profitability Report Table -->
+        <div class="bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-gray-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-black text-gray-900">Detailed Service Profitability Reports</h3>
@@ -806,8 +806,8 @@
             </div>
         </div>
 
-        <!-- Right 5 Cols: Pricing Change Audit Log History -->
-        <div class="xl:col-span-5 bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden flex flex-col">
+        <!-- Right Col: Pricing Change Audit Log History -->
+        <div class="bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden flex flex-col">
             <div class="p-5 sm:p-6 border-b border-gray-100">
                 <h3 class="text-base font-black text-gray-900">📜 Pricing &amp; Markup Change Audit Trail</h3>
                 <p class="text-xs font-semibold text-gray-500 mt-0.5">Permanent log of administrator price &amp; markup updates</p>
@@ -1220,3 +1220,4 @@
     }
 </script>
 @endsection
+

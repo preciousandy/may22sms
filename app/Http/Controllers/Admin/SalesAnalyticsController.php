@@ -204,3 +204,4 @@ class SalesAnalyticsController extends Controller
         }, $filename, ['Content-Type' => 'text/csv']);
     }
 }
+
