@@ -86,6 +86,7 @@ class MailController extends Controller
         $failedCount = 0;
         $lastError = null;
         $isResend = config('mail.default') === 'resend';
+        @set_time_limit(0);
 
         foreach ($users as $user) {
             try {
@@ -112,5 +113,65 @@ class MailController extends Controller
         ]);
 
         return back()->with('success', "Bulk email processed: {$sentCount} sent" . ($failedCount > 0 ? ", {$failedCount} failed" : '') . '!');
+    }
+
+    /**
+     * Resend an existing single or bulk email dispatch from Recent Broadcast Logs.
+     */
+    public function resend(int $id)
+    {
+        $original = EmailLog::findOrFail($id);
+        $recipients = array_values(array_filter(array_map('trim', (array) ($original->recipients ?? []))));
+
+        if (empty($recipients)) {
+            return back()->with('error', 'No valid recipients found on this email log to resend.');
+        }
+
+        $subject = (string) $original->subject;
+        $body = (string) $original->body;
+        $recipientType = (string) ($original->recipient_type ?: (count($recipients) > 1 ? 'bulk' : 'single'));
+
+        $newLog = EmailLog::create([
+            'admin_id' => auth()->id(),
+            'recipient_type' => $recipientType,
+            'recipients' => $recipients,
+            'subject' => $subject,
+            'body' => $body,
+            'status' => 'queued',
+        ]);
+
+        $sentCount = 0;
+        $failedCount = 0;
+        $lastError = null;
+        $isResend = config('mail.default') === 'resend';
+        @set_time_limit(0);
+
+        foreach ($recipients as $email) {
+            try {
+                Mail::to($email)->send(new AdminMail($subject, $body));
+                $sentCount++;
+                if ($isResend && count($recipients) > 1) {
+                    usleep(550000);
+                }
+            } catch (\Throwable $e) {
+                $failedCount++;
+                $lastError = $e->getMessage();
+            }
+        }
+
+        if ($sentCount === 0 && $failedCount > 0) {
+            $newLog->update(['status' => 'failed', 'error' => $lastError]);
+            return back()->with('error', 'Failed to resend email: ' . $lastError);
+        }
+
+        $newLog->update([
+            'status' => $failedCount > 0 ? 'partial' : 'sent',
+            'error' => $failedCount > 0 ? "{$failedCount} failed. Last error: {$lastError}" : null,
+        ]);
+
+        return back()->with(
+            'success',
+            "🔁 Resent \"{$subject}\": {$sentCount} sent" . ($failedCount > 0 ? ", {$failedCount} failed" : '') . '!'
+        );
     }
 }

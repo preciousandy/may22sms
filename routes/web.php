@@ -308,6 +308,7 @@ Route::middleware(['auth', CheckAccountStatus::class, 'admin'])->prefix('admin')
     Route::post('/mail/send-single', [\App\Http\Controllers\Admin\MailController::class, 'sendSingle']);
     Route::match(['get'], '/mail/send-bulk', function () { return redirect('/admin/mail'); });
     Route::post('/mail/send-bulk', [\App\Http\Controllers\Admin\MailController::class, 'sendBulk']);
+    Route::post('/mail/{id}/resend', [\App\Http\Controllers\Admin\MailController::class, 'resend'])->name('admin.mail.resend');
     Route::get('/football-matches', [\App\Http\Controllers\Admin\FootballMatchController::class, 'index']);
     Route::post('/football-matches', [\App\Http\Controllers\Admin\FootballMatchController::class, 'store']);
     Route::post('/football-matches/sync', [\App\Http\Controllers\Admin\FootballMatchController::class, 'sync']);
