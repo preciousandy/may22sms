@@ -14,7 +14,7 @@ class LogController extends Controller
     {
         $logItems = LogItem::withCount(['credentials as available_stock' => function ($query) {
             $query->where('is_sold', false);
-        }])->latest()->get();
+        }])->latest()->paginate(20)->withQueryString();
 
         return view('admin.logs.index', compact('logItems'));
     }

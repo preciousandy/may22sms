@@ -964,7 +964,7 @@ class SalesAnalyticsService
 
         // 4. Individual SMS App Products from Actual Orders (WhatsApp, Telegram, Google, etc.)
         uasort($smsByProduct, fn ($a, $b) => $b['sales_ngn'] <=> $a['sales_ngn']);
-        foreach (array_slice($smsByProduct, 0, 6, true) as $prodKey => $pStat) {
+        foreach (array_slice($smsByProduct, 0, 50, true) as $prodKey => $pStat) {
             $pSales = $pStat['sales_ngn'];
             $pCost = $pStat['cost_ngn'];
             $pProfit = $this->money($pSales - $pCost);
@@ -1162,7 +1162,7 @@ class SalesAnalyticsService
 
         // 10. Individual Boost Services from Orders or Catalog (including any low-margin or failing ones!)
         uasort($boostByService, fn ($a, $b) => $b['sales_ngn'] <=> $a['sales_ngn']);
-        foreach (array_slice($boostByService, 0, 5, true) as $sId => $bSvc) {
+        foreach (array_slice($boostByService, 0, 50, true) as $sId => $bSvc) {
             if ($sId <= 0) {
                 continue;
             }
@@ -1262,9 +1262,9 @@ class SalesAnalyticsService
             'admin_url' => '/admin/logs',
         ], $classifyHealth((bool) ($serviceStatuses['digital_logs'] ?? true), $logsMargin, $logsProfit, $logsOrdersCount, $logsMargin));
 
-        // 12. Top Active Log Items in Marketplace
+        // 12. Active Log Items in Marketplace
         if (Schema::hasTable('log_items')) {
-            $topLogItems = LogItem::where('is_active', true)->take(4)->get();
+            $topLogItems = LogItem::where('is_active', true)->take(50)->get();
             foreach ($topLogItems as $lItem) {
                 $liSellNgn = $this->money(((float) $lItem->price) * $ngnPerUsd);
                 $liCostNgn = $this->money($liSellNgn * ($logsWholesaleCostPercent / 100.0));

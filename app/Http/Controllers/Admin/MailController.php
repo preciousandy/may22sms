@@ -13,7 +13,7 @@ class MailController extends Controller
 {
     public function index()
     {
-        $logs = EmailLog::latest()->paginate(10);
+        $logs = EmailLog::latest()->paginate(20)->withQueryString();
 
         return view('admin.mail', compact('logs'));
     }

@@ -260,6 +260,12 @@
                 <p class="font-bold text-gray-500">No log categories created yet.</p>
             </div>
         @endif
+
+        @if(method_exists($logItems, 'links'))
+            <div class="bg-white px-6 py-4 rounded-2xl border border-gray-100 shadow-sm">
+                {{ $logItems->onEachSide(1)->links() }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

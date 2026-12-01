@@ -170,6 +170,12 @@
         @endforelse
     </div>
 
+    @if(method_exists($videos, 'links'))
+        <div class="mt-6 bg-white px-6 py-4 rounded-2xl border border-gray-100 shadow-sm">
+            {{ $videos->onEachSide(1)->links() }}
+        </div>
+    @endif
+
     <!-- Create Modal -->
     <div x-show="openCreateModal" class="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" style="display: none;" @keydown.escape.window="openCreateModal = false">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-gray-100" @click.away="openCreateModal = false">

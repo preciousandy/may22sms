@@ -469,7 +469,7 @@ class DashboardController extends Controller
 
         $dailySpendFeed = $filteredFeedQuery
             ->orderByDesc('created_at')
-            ->paginate(25, ['*'], 'feed_page');
+            ->paginate(20, ['*'], 'feed_page');
         $dailySpendFeed->appends($request->query());
 
         $seriesDates = collect(range(6, 0))->map(fn ($i) => $today->copy()->subDays($i)->toDateString());
@@ -524,7 +524,7 @@ class DashboardController extends Controller
 
         $latestUsers = User::query()
             ->latest()
-            ->paginate(10, ['id', 'name', 'email', 'account_status', 'created_at', 'last_login_at'], 'users_page');
+            ->paginate(20, ['id', 'name', 'email', 'account_status', 'created_at', 'last_login_at'], 'users_page');
         $latestUsers->appends($request->query());
 
         $funding = DB::table('funding_transactions')
@@ -610,7 +610,7 @@ class DashboardController extends Controller
         $latestActivity = DB::query()
             ->fromSub($activityUnion, 'a')
             ->orderByDesc('created_at')
-            ->paginate(12, ['*'], 'activity_page');
+            ->paginate(20, ['*'], 'activity_page');
         $latestActivity->appends($request->query());
 
         return view('admin.dashboard', compact(

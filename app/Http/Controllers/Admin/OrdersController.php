@@ -67,7 +67,7 @@ class OrdersController extends Controller
             if ($status !== 'all') {
                 $query->where('status', $status);
             }
-            $orders = $query->paginate(25, ['*'], 'page')->appends($request->query());
+            $orders = $query->paginate(20, ['*'], 'page')->appends($request->query());
         } elseif ($tab === 'sms') {
             $statusOptions = ['all', 'PENDING', 'pending', 'WAITING', 'completed', 'RECEIVED', 'canceled', 'CANCELED', 'TIMEOUT'];
             $query = SmsOrder::query()->with('user')->latest();
@@ -75,7 +75,7 @@ class OrdersController extends Controller
             if ($status !== 'all') {
                 $query->where('status', $status);
             }
-            $orders = $query->paginate(25, ['*'], 'page')->appends($request->query());
+            $orders = $query->paginate(20, ['*'], 'page')->appends($request->query());
         } elseif ($tab === 'boost') {
             $statusOptions = ['all', 'processing', 'completed', 'canceled', 'partial', 'pending'];
             $query = BoostOrder::query()->with(['user', 'service'])->latest();
@@ -83,7 +83,7 @@ class OrdersController extends Controller
             if ($status !== 'all') {
                 $query->where('status', $status);
             }
-            $orders = $query->paginate(25, ['*'], 'page')->appends($request->query());
+            $orders = $query->paginate(20, ['*'], 'page')->appends($request->query());
         } elseif ($tab === 'funding') {
             $statusOptions = ['all', 'pending', 'waiting_payment', 'initiated', 'approved', 'rejected', 'canceled', 'failed', 'expired'];
             $query = FundingTransaction::query()->with('user')->latest();
@@ -91,7 +91,7 @@ class OrdersController extends Controller
             if ($status !== 'all') {
                 $query->where('status', $status);
             }
-            $orders = $query->paginate(25, ['*'], 'page')->appends($request->query());
+            $orders = $query->paginate(20, ['*'], 'page')->appends($request->query());
         }
 
         $counts = [

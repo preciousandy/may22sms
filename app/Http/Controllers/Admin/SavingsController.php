@@ -288,7 +288,8 @@ class SavingsController extends Controller
 
         $auditLogs = SavingsAuditLog::with(['actor', 'plan', 'user'])
             ->latest('id')
-            ->paginate(30);
+            ->paginate(20)
+            ->withQueryString();
 
         return view('admin.savings.reconciliation', compact(
             'totalDeposited',

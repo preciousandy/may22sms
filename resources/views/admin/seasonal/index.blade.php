@@ -544,6 +544,11 @@
                     <div class="p-8 text-center text-xs text-gray-400">No gift claims recorded yet.</div>
                 @endforelse
             </div>
+            @if(method_exists($recentClaims, 'links'))
+                <div class="px-5 py-3 border-t border-gray-100 bg-gray-50">
+                    {{ $recentClaims->onEachSide(1)->links() }}
+                </div>
+            @endif
         </div>
 
         <!-- Admin Seasonal Audit Trail -->
@@ -564,6 +569,11 @@
                     <div class="p-8 text-center text-xs text-gray-400">No seasonal audit events yet.</div>
                 @endforelse
             </div>
+            @if(method_exists($auditLogs, 'links'))
+                <div class="px-5 py-3 border-t border-gray-100 bg-gray-50">
+                    {{ $auditLogs->onEachSide(1)->links() }}
+                </div>
+            @endif
         </div>
     </div>
 

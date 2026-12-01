@@ -68,9 +68,9 @@ class BoostController extends Controller
             $servicesQuery->where('fail_count', '>', 0);
         }
 
-        $services = $servicesQuery->paginate(50)->withQueryString();
+        $services = $servicesQuery->paginate(20)->withQueryString();
 
-        $orders = BoostOrder::with(['user', 'service'])->latest()->take(25)->get();
+        $orders = BoostOrder::with(['user', 'service'])->latest()->paginate(20, ['*'], 'orders_page')->withQueryString();
 
         $failingCount = BoostService::where('fail_count', '>', 0)->count();
 

@@ -55,7 +55,7 @@ class SystemTransactionController extends Controller
             });
         }
 
-        $transactions = $query->paginate(50);
+        $transactions = $query->paginate(20);
         $transactions->appends($request->query());
 
         $typeOptions = SystemTransaction::select('type')->distinct()->orderBy('type')->pluck('type')->values();

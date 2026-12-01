@@ -653,10 +653,10 @@
 
                 <!-- Search & Sort Controls -->
                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <input type="text" x-model="matrixSearch" placeholder="Search API, service, provider..."
+                    <input type="text" x-model="matrixSearch" @input="matrixPage = 1" placeholder="Search API, service, provider..."
                            class="rounded-xl border border-gray-200 px-3.5 py-2 text-xs font-semibold text-gray-800 bg-white w-52">
 
-                    <select x-model="matrixSort" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-800 bg-white">
+                    <select x-model="matrixSort" @change="matrixPage = 1" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-800 bg-white">
                         <option value="profit_desc">Sort: Highest Profit</option>
                         <option value="profit_asc">Sort: Lowest Profit</option>
                         <option value="sales_desc">Sort: Highest Sales</option>
@@ -679,7 +679,7 @@
                     'other' => '🪙 Other Services',
                 ] as $fKey => $fLabel)
                     <button type="button"
-                            @click="matrixFilter = '{{ $fKey }}'"
+                            @click="matrixFilter = '{{ $fKey }}'; matrixPage = 1"
                             :class="matrixFilter === '{{ $fKey }}' ? 'bg-gray-900 text-white shadow-xs' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'"
                             class="px-3 py-1.5 rounded-xl font-black text-[11px] transition cursor-pointer">
                         {{ $fLabel }}
@@ -706,7 +706,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    <template x-for="row in filteredMatrixRows()" :key="row.id">
+                    <template x-for="row in paginatedMatrixRows()" :key="row.id">
                         <tr class="hover:bg-slate-50/80 transition">
                             <!-- 1. Service / API Name -->
                             <td class="px-5 py-3.5">
@@ -768,6 +768,41 @@
                     </template>
                 </tbody>
             </table>
+        </div>
+
+        <!-- 20-Per-Page Matrix Pagination Bar -->
+        <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+            <div class="font-bold text-gray-600">
+                Showing
+                <strong class="text-gray-900" x-text="filteredMatrixRows().length === 0 ? 0 : ((matrixPage - 1) * matrixPerPage) + 1"></strong>
+                to
+                <strong class="text-gray-900" x-text="Math.min(matrixPage * matrixPerPage, filteredMatrixRows().length)"></strong>
+                of
+                <strong class="text-gray-900" x-text="filteredMatrixRows().length"></strong>
+                APIs <span class="text-gray-400">(20 per page)</span>
+            </div>
+
+            <div class="flex items-center gap-1.5" x-show="matrixTotalPages() > 1">
+                <button type="button"
+                        @click="if (matrixPage > 1) matrixPage--"
+                        :disabled="matrixPage <= 1"
+                        class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 font-black text-gray-700 cursor-pointer">
+                    &laquo; Prev
+                </button>
+                <template x-for="p in matrixTotalPages()" :key="p">
+                    <button type="button"
+                            @click="matrixPage = p"
+                            :class="matrixPage === p ? 'bg-[#0d9488] text-white border-[#0d9488]' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'"
+                            class="px-3 py-1.5 rounded-lg border font-black cursor-pointer"
+                            x-text="p"></button>
+                </template>
+                <button type="button"
+                        @click="if (matrixPage < matrixTotalPages()) matrixPage++"
+                        :disabled="matrixPage >= matrixTotalPages()"
+                        class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 disabled:opacity-40 font-black text-gray-700 cursor-pointer">
+                    Next &raquo;
+                </button>
+            </div>
         </div>
     </div>
 
@@ -941,6 +976,8 @@
             matrixFilter: 'all',
             matrixSearch: '',
             matrixSort: 'profit_desc',
+            matrixPage: 1,
+            matrixPerPage: 20,
             showLaunchConfirmModal: false,
             apis: cfg.apis || [],
             services: cfg.services || [],
@@ -1042,8 +1079,21 @@
                     'other_services': 'other',
                 };
                 this.matrixFilter = map[serviceKey] || 'all';
+                this.matrixPage = 1;
                 var el = document.getElementById('api-profit-matrix');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
+            },
+
+            matrixTotalPages() {
+                return Math.max(1, Math.ceil(this.filteredMatrixRows().length / this.matrixPerPage));
+            },
+
+            paginatedMatrixRows() {
+                var all = this.filteredMatrixRows();
+                var maxPage = Math.max(1, Math.ceil(all.length / this.matrixPerPage));
+                if (this.matrixPage > maxPage) this.matrixPage = 1;
+                var start = (this.matrixPage - 1) * this.matrixPerPage;
+                return all.slice(start, start + this.matrixPerPage);
             },
 
             filteredMatrixRows() {

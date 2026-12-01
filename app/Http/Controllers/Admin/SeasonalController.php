@@ -68,11 +68,11 @@ class SeasonalController extends Controller
 
         $recentClaims = SeasonalGiftClaim::with(['user:id,name,email', 'gift:id,name,gift_type', 'mode:id,name,icon'])
             ->latest('claimed_at')
-            ->limit(30)
-            ->get();
+            ->paginate(20, ['*'], 'claims_page')
+            ->withQueryString();
 
         $auditLogs = Schema::hasTable('seasonal_audit_logs')
-            ? SeasonalAuditLog::orderByDesc('id')->limit(25)->get()
+            ? SeasonalAuditLog::orderByDesc('id')->paginate(20, ['*'], 'audit_page')->withQueryString()
             : collect();
 
         $report = $this->engine->getDistributionReport();

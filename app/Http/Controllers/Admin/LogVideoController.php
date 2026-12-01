@@ -13,7 +13,7 @@ class LogVideoController extends Controller
 {
     public function index()
     {
-        $videos = LogCategoryVideo::latest()->get();
+        $videos = LogCategoryVideo::latest()->paginate(20)->withQueryString();
 
         $existingPlatforms = LogItem::distinct()->pluck('platform')->toArray();
         $defaultPlatforms = ['facebook', 'tiktok', 'instagram', 'twitter', 'youtube', 'discord', 'other'];
