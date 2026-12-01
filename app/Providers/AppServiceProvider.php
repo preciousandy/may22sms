@@ -30,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useTailwind();
 
+        if (! config('mail.mailers.resend')) {
+            config(['mail.mailers.resend' => ['transport' => 'resend']]);
+        }
+
         Mail::extend('resend', function (array $config = []) {
             $apiKey = (string) ($config['key'] ?? config('services.resend.key') ?? env('RESEND_API_KEY', ''));
             $endpoint = (string) ($config['endpoint'] ?? config('services.resend.endpoint', 'https://api.resend.com/emails'));
