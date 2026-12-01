@@ -82,16 +82,35 @@ class MailController extends Controller
             'status' => 'queued',
         ]);
 
-        try {
-            foreach ($users as $user) {
+        $sentCount = 0;
+        $failedCount = 0;
+        $lastError = null;
+        $isResend = config('mail.default') === 'resend';
+
+        foreach ($users as $user) {
+            try {
                 Mail::to($user->email)->send(new AdminMail($subject, $body));
+                $sentCount++;
+                // Respect Resend's 2 req/sec default rate limit during bulk blasts
+                if ($isResend && count($users) > 1) {
+                    usleep(550000);
+                }
+            } catch (\Throwable $e) {
+                $failedCount++;
+                $lastError = $e->getMessage();
             }
-            $log->update(['status' => 'sent']);
-        } catch (\Exception $e) {
-            $log->update(['status' => 'failed', 'error' => $e->getMessage()]);
-            return back()->with('error', 'Failed to send bulk email: ' . $e->getMessage());
         }
 
-        return back()->with('success', 'Bulk email sent successfully to ' . count($emails) . ' users!');
+        if ($sentCount === 0 && $failedCount > 0) {
+            $log->update(['status' => 'failed', 'error' => $lastError]);
+            return back()->with('error', 'Failed to send bulk email: ' . $lastError);
+        }
+
+        $log->update([
+            'status' => $failedCount > 0 ? 'partial' : 'sent',
+            'error' => $failedCount > 0 ? "{$failedCount} failed. Last error: {$lastError}" : null,
+        ]);
+
+        return back()->with('success', "Bulk email processed: {$sentCount} sent" . ($failedCount > 0 ? ", {$failedCount} failed" : '') . '!');
     }
 }

@@ -464,20 +464,25 @@ Route::post('/quidax/webhook', [\App\Http\Controllers\QuidaxWebhookController::c
 
 Route::get('/test-mail', function () {
     try {
-        \Illuminate\Support\Facades\Mail::raw('This is a test email from May22SMS to verify SMTP mail configuration.', function ($message) {
+        \Illuminate\Support\Facades\Mail::raw('This is a test email from May22SMS to verify email delivery via ' . config('mail.default') . '.', function ($message) {
             $message->to(request('to', 'andyprecious6@gmail.com'))
-                ->subject('May22SMS SMTP Connection Test');
+                ->subject('May22SMS Mail Delivery Test (' . strtoupper((string) config('mail.default')) . ')');
         });
-        return response()->json(['success' => true, 'message' => 'Test email sent successfully!']);
+        return response()->json([
+            'success' => true,
+            'mailer' => config('mail.default'),
+            'from' => config('mail.from.address'),
+            'message' => 'Test email sent successfully via ' . config('mail.default') . '!',
+        ]);
     } catch (\Throwable $e) {
         return response()->json([
             'success' => false,
-            'message' => 'SMTP error: ' . $e->getMessage(),
+            'message' => 'Mail error: ' . $e->getMessage(),
             'env_mailer' => config('mail.default'),
+            'from_address' => config('mail.from.address'),
+            'resend_key_configured' => ! empty(config('services.resend.key')),
             'env_host' => config('mail.mailers.smtp.host'),
             'env_port' => config('mail.mailers.smtp.port'),
-            'env_username' => config('mail.mailers.smtp.username'),
-            'env_encryption' => config('mail.mailers.smtp.encryption'),
         ]);
     }
 });

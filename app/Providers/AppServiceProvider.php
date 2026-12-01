@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Mail\Transports\ResendTransport;
 use App\Models\Setting;
 use App\Models\PromoCode;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +29,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useTailwind();
+
+        Mail::extend('resend', function (array $config = []) {
+            $apiKey = (string) ($config['key'] ?? config('services.resend.key') ?? env('RESEND_API_KEY', ''));
+            $endpoint = (string) ($config['endpoint'] ?? config('services.resend.endpoint', 'https://api.resend.com/emails'));
+
+            return new ResendTransport($apiKey, $endpoint);
+        });
 
         View::composer('*', function ($view) {
             $defaults = Cache::remember('settings:view_defaults:v2', now()->addMinutes(5), function () {
