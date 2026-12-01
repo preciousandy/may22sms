@@ -19,5 +19,7 @@ class VerifyCsrfToken extends Middleware
         'api/monietude/webhook',
         'api/webhooks/quidax',
         'webhooks/quidax',
+        'api/webhooks/resend',
+        'webhooks/resend',
     ];
 }

@@ -33,10 +33,15 @@
             <h2 class="text-xl font-black text-gray-900">Email &amp; Broadcast Center</h2>
             <p class="text-xs font-bold text-gray-500 mt-0.5">Send targeted single notifications or broadcast newsletters to user groups.</p>
         </div>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black self-start sm:self-auto">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Active Mailer: {{ strtoupper((string) config('mail.default', 'smtp')) }} ({{ config('mail.from.address') }})</span>
-        </span>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <a href="{{ route('admin.mail.campaigns.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[11px] font-black uppercase tracking-wider shadow-sm transition">
+                🚀 Bulk Campaigns &amp; Daily Auto-Batch (100/day)
+            </a>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Active Mailer: {{ strtoupper((string) config('mail.default', 'smtp')) }} ({{ config('mail.from.address') }})</span>
+            </span>
+        </div>
     </div>
 
     <div id="mail-compose-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">

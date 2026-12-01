@@ -372,9 +372,17 @@ x-init="
                     </a>
                 @endif
 
-                <a href="/admin/mail" class="flex items-center px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition {{ $isActive('admin/mail') ? 'bg-[#0d9488] text-white shadow-lg shadow-teal-900/30' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                <a href="/admin/mail" class="flex items-center px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition {{ (request()->is('admin/mail') && !request()->is('admin/mail/campaigns*')) ? 'bg-[#0d9488] text-white shadow-lg shadow-teal-900/30' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
                     <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                     Mail Sender
+                </a>
+
+                <a href="/admin/mail/campaigns" class="flex items-center justify-between px-4 py-2.5 pl-7 rounded-xl font-bold text-xs uppercase tracking-wider transition {{ request()->is('admin/mail/campaigns*') ? 'bg-[#0d9488] text-white shadow-lg shadow-teal-900/30' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}">
+                    <span class="flex items-center">
+                        <svg class="w-3.5 h-3.5 mr-2.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Bulk Campaigns
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-teal-400 text-gray-950">QUEUE</span>
                 </a>
 
                 @if($can('promos'))

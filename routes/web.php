@@ -309,6 +309,25 @@ Route::middleware(['auth', CheckAccountStatus::class, 'admin'])->prefix('admin')
     Route::match(['get'], '/mail/send-bulk', function () { return redirect('/admin/mail'); });
     Route::post('/mail/send-bulk', [\App\Http\Controllers\Admin\MailController::class, 'sendBulk']);
     Route::post('/mail/{id}/resend', [\App\Http\Controllers\Admin\MailController::class, 'resend'])->name('admin.mail.resend');
+
+    // Bulk Email Campaigns, Daily Batch Queue, Templates & Resend Quota Management
+    Route::get('/mail/campaigns', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'index'])->name('admin.mail.campaigns.index');
+    Route::post('/mail/campaigns', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'store'])->name('admin.mail.campaigns.store');
+    Route::post('/mail/campaigns/preview', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'preview'])->name('admin.mail.campaigns.preview');
+    Route::post('/mail/campaigns/process-batch', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'processBatchNow'])->name('admin.mail.campaigns.process-batch');
+    Route::post('/mail/campaigns/toggle-pause-all', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'togglePauseAll'])->name('admin.mail.campaigns.toggle-pause-all');
+    Route::post('/mail/campaigns/settings', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'updateSettings'])->name('admin.mail.campaigns.settings');
+    Route::post('/mail/campaigns/templates', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'storeTemplate'])->name('admin.mail.campaigns.templates.store');
+    Route::delete('/mail/campaigns/templates/{id}', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'destroyTemplate'])->name('admin.mail.campaigns.templates.destroy');
+    Route::delete('/mail/campaigns/suppressions/{id}', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'removeSuppression'])->name('admin.mail.campaigns.suppressions.destroy');
+    Route::get('/mail/campaigns/{id}', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'show'])->name('admin.mail.campaigns.show');
+    Route::get('/mail/campaigns/{id}/stats', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'statsJson'])->name('admin.mail.campaigns.stats');
+    Route::get('/mail/campaigns/{id}/export', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'exportReport'])->name('admin.mail.campaigns.export');
+    Route::post('/mail/campaigns/{id}/pause', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'pause'])->name('admin.mail.campaigns.pause');
+    Route::post('/mail/campaigns/{id}/resume', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'resume'])->name('admin.mail.campaigns.resume');
+    Route::post('/mail/campaigns/{id}/cancel', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'cancel'])->name('admin.mail.campaigns.cancel');
+    Route::post('/mail/campaigns/{id}/retry-failed', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'retryFailed'])->name('admin.mail.campaigns.retry-failed');
+    Route::post('/mail/campaigns/{id}/duplicate', [\App\Http\Controllers\Admin\EmailCampaignController::class, 'duplicate'])->name('admin.mail.campaigns.duplicate');
     Route::get('/football-matches', [\App\Http\Controllers\Admin\FootballMatchController::class, 'index']);
     Route::post('/football-matches', [\App\Http\Controllers\Admin\FootballMatchController::class, 'store']);
     Route::post('/football-matches/sync', [\App\Http\Controllers\Admin\FootballMatchController::class, 'sync']);
@@ -461,6 +480,11 @@ Route::middleware(['auth', CheckAccountStatus::class, 'admin'])->prefix('admin')
 Route::post('/api/webhooks/quidax', [\App\Http\Controllers\QuidaxWebhookController::class, 'handle']);
 Route::post('/webhooks/quidax', [\App\Http\Controllers\QuidaxWebhookController::class, 'handle']);
 Route::post('/quidax/webhook', [\App\Http\Controllers\QuidaxWebhookController::class, 'handle']);
+
+// Resend Delivery Tracking Webhooks & 1-Click Unsubscribe
+Route::post('/api/webhooks/resend', [\App\Http\Controllers\ResendWebhookController::class, 'handle'])->name('webhooks.resend');
+Route::post('/webhooks/resend', [\App\Http\Controllers\ResendWebhookController::class, 'handle']);
+Route::match(['get', 'post'], '/email/unsubscribe/{token}', [\App\Http\Controllers\ResendWebhookController::class, 'unsubscribe'])->name('email.unsubscribe');
 
 
 Route::get('/test-mail', function () {
