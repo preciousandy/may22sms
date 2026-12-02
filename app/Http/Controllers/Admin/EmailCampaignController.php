@@ -153,9 +153,9 @@ class EmailCampaignController extends Controller
 
         $msg = "Campaign \"{$campaign->name}\" created with " . number_format($campaign->total_recipients) . ' recipient(s) (' . number_format($campaign->pending_count) . ' queued, ' . number_format($campaign->skipped_count) . ' skipped).';
 
-        // If Send Now and auto sending is not paused, trigger an immediate small first batch if requested
+        // If Send Now, run a fast web-safe first mini-batch (max 8 emails / 12s) so LiteSpeed/cPanel never times out
         if ($validated['launch_mode'] === 'send_now' && $request->boolean('send_first_batch_now') && $campaign->pending_count > 0) {
-            $batchResult = $this->service->processNextBatch(null, $campaign->id, false);
+            $batchResult = $this->service->processNextBatch(8, $campaign->id, false, 12);
             $msg .= ' First batch: ' . $batchResult['message'];
         }
 
@@ -350,13 +350,14 @@ class EmailCampaignController extends Controller
 
     /**
      * Manually trigger one controlled batch right now (respecting daily/monthly Resend quota).
+     * Capped to max 10 emails / 12s in web requests so cPanel/LiteSpeed never times out.
      */
     public function processBatchNow(Request $request)
     {
         $campaignId = $request->filled('campaign_id') ? (int) $request->input('campaign_id') : null;
-        $maxBatch = $request->filled('limit') ? max(1, min(100, (int) $request->input('limit'))) : null;
+        $requestedLimit = $request->filled('limit') ? max(1, min(20, (int) $request->input('limit'))) : 10;
 
-        $result = $this->service->processNextBatch($maxBatch, $campaignId, false);
+        $result = $this->service->processNextBatch($requestedLimit, $campaignId, false, 12);
 
         $flashType = $result['quota_exhausted'] ? 'error' : 'success';
 

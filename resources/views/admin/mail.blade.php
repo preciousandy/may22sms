@@ -98,8 +98,11 @@
                         <label class="block text-xs font-extrabold text-gray-700 uppercase tracking-wider mb-1">Broadcast Body</label>
                         <textarea id="bulkBodyInput" name="body" required rows="6" class="w-full text-xs font-semibold rounded-xl border border-gray-200 p-3 focus:border-[#0d9488] focus:ring-0" placeholder="Type broadcast message..."></textarea>
                     </div>
+                    <p class="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-100 rounded-xl px-3 py-2">
+                        ⚡ <strong>Zero-Timeout Auto-Batch:</strong> Bulk broadcasts automatically queue into your Daily Resend Campaign Engine (max 100/day) so large user lists never time out.
+                    </p>
                     <button type="submit" class="w-full bg-gray-900 hover:bg-gray-800 text-white px-4 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-md cursor-pointer">
-                        Send Bulk Broadcast
+                        Queue &amp; Send Bulk Broadcast
                     </button>
                 </form>
             </div>

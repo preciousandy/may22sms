@@ -510,7 +510,7 @@
                     </label>
                     <label x-show="form.launch_mode === 'send_now'" class="inline-flex items-center gap-2 text-xs font-bold text-teal-800 cursor-pointer">
                         <input type="checkbox" name="send_first_batch_now" value="1" checked>
-                        <span>Send first batch immediately (up to {{ $settings['max_batch_size'] }} emails within today's remaining {{ $quota['remaining_today'] }})</span>
+                        <span>Send first mini-batch immediately (up to {{ min(8, $settings['max_batch_size']) }} emails right away; remaining sent automatically without timeout)</span>
                     </label>
                 </div>
 

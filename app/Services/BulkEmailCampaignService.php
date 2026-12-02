@@ -633,9 +633,14 @@ class BulkEmailCampaignService
     /**
      * Process the next allowed batch across active campaigns respecting daily/monthly limits and rate delays.
      */
-    public function processNextBatch(?int $maxBatchOverride = null, ?int $onlyCampaignId = null, bool $dispatchToQueue = false): array
-    {
+    public function processNextBatch(
+        ?int $maxBatchOverride = null,
+        ?int $onlyCampaignId = null,
+        bool $dispatchToQueue = false,
+        ?int $maxDurationSeconds = null
+    ): array {
         $this->ensureDefaultsSeeded();
+        $startedAt = microtime(true);
 
         $settings = $this->getSettings();
         $summary = [
@@ -696,8 +701,10 @@ class BulkEmailCampaignService
             $maxBatchOverride !== null ? max(1, $maxBatchOverride) : $settings['max_batch_size']
         );
 
+        $timeBudgetReached = false;
+
         foreach ($activeCampaigns as $campaign) {
-            if ($batchBudget <= 0) {
+            if ($batchBudget <= 0 || $timeBudgetReached) {
                 break;
             }
 
@@ -748,6 +755,11 @@ class BulkEmailCampaignService
             $this->logQueueEvent($campaign->id, null, $batchNum, 'batch_started', "Started Batch #{$batchNum} with {$recipients->count()} recipient(s).");
 
             foreach ($recipients as $idx => $rcpt) {
+                if ($maxDurationSeconds !== null && (microtime(true) - $startedAt) >= $maxDurationSeconds) {
+                    $timeBudgetReached = true;
+                    break;
+                }
+
                 if ($dispatchToQueue && config('queue.default') !== 'sync') {
                     $rcpt->update(['status' => 'queued', 'batch_number' => $batchNum]);
                     SendCampaignEmailJob::dispatch($rcpt->id, $batchNum)
@@ -779,7 +791,7 @@ class BulkEmailCampaignService
 
             $this->refreshCampaignStats($campaign);
 
-            if ($summary['quota_exhausted']) {
+            if ($summary['quota_exhausted'] || $timeBudgetReached) {
                 break;
             }
         }
@@ -787,7 +799,8 @@ class BulkEmailCampaignService
         if ($summary['message'] === '') {
             $summary['message'] = $summary['queued'] > 0
                 ? "Queued {$summary['queued']} recipient(s) for background Resend delivery."
-                : "Batch completed: {$summary['sent']} sent, {$summary['failed']} failed" . ($summary['quota_exhausted'] ? ' (paused due to Resend quota limit).' : '.');
+                : "Batch completed: {$summary['sent']} sent, {$summary['failed']} failed"
+                    . ($summary['quota_exhausted'] ? ' (paused due to Resend quota limit).' : ($timeBudgetReached ? ' (remaining emails will continue automatically in background batches).' : '.'));
         }
 
         return $summary;
