@@ -195,7 +195,7 @@ class UtilityAdminController extends Controller
             'utility_electricity_enabled' => 'sometimes|nullable|in:0,1',
             'utility_electricity_fee_mode' => 'sometimes|required|in:fixed,percent,none',
             'utility_electricity_fee_value' => 'sometimes|required|numeric|min:0',
-            'utility_electricity_min_amount' => 'sometimes|required|numeric|min:1',
+            'utility_electricity_min_amount' => 'sometimes|required|numeric|min:1000',
             'utility_electricity_max_amount' => 'sometimes|required|numeric|min:1',
 
             // Betting
@@ -270,7 +270,7 @@ class UtilityAdminController extends Controller
             $pricingInputs['utility_electricity_enabled'] = $request->has('utility_electricity_enabled') ? '1' : '0';
             $pricingInputs['utility_electricity_fee_mode'] = (string) $request->input('utility_electricity_fee_mode', 'fixed');
             $pricingInputs['utility_electricity_fee_value'] = (string) $request->input('utility_electricity_fee_value', '100.0');
-            $pricingInputs['utility_electricity_min_amount'] = (string) $request->input('utility_electricity_min_amount', '500.0');
+            $pricingInputs['utility_electricity_min_amount'] = (string) $request->input('utility_electricity_min_amount', '1000.0');
             $pricingInputs['utility_electricity_max_amount'] = (string) $request->input('utility_electricity_max_amount', '500000.0');
         }
 

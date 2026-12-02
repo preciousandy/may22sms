@@ -342,7 +342,7 @@
 
                     <div>
                         <label class="block text-[11px] font-black uppercase text-gray-700 mb-1">Min Bill Amount (₦)</label>
-                        <input type="number" step="100" min="100" name="utility_electricity_min_amount" value="{{ old('utility_electricity_min_amount', $pricingSettings['utility_electricity_min_amount'] ?? 500.0) }}" required class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-gray-200">
+                        <input type="number" step="100" min="1000" name="utility_electricity_min_amount" value="{{ old('utility_electricity_min_amount', max(1000, (float)($pricingSettings['utility_electricity_min_amount'] ?? 1000.0))) }}" required class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-gray-200">
                     </div>
 
                     <div>

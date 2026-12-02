@@ -419,7 +419,7 @@ class UtilityController extends Controller
             'meter_type' => 'required|in:prepaid,postpaid',
             'customer_name' => 'nullable|string',
             'phone_number' => 'nullable|string',
-            'amount' => 'required|numeric|min:500|max:500000',
+            'amount' => 'required|numeric|min:1000|max:500000',
         ]);
 
         try {

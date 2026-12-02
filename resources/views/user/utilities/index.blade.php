@@ -644,8 +644,7 @@
                                     <strong>Troubleshooting:</strong><br>
                                     1. Confirm that you selected the correct <strong>Power Company (DisCo)</strong> that manages this meter.<br>
                                     2. Confirm the <strong>Meter Type</strong> (Prepaid vs Postpaid).<br>
-                                    3. Ensure the meter number contains digits only (no spaces or hyphens).<br>
-                                    4. For demo or sandbox testing, use test meter <code class="bg-rose-100 text-rose-900 px-1.5 py-0.5 rounded font-mono font-bold">45028475923</code> or <code class="bg-rose-100 text-rose-900 px-1.5 py-0.5 rounded font-mono font-bold">0101150041444</code>.
+                                    3. Ensure the meter number contains digits only (no spaces or hyphens).
                                 </div>
                             </div>
                         </div>
@@ -690,9 +689,9 @@
                             <input type="number" 
                                    name="amount" 
                                    x-model="electricity.amount" 
-                                   min="500" 
+                                   min="1000" 
                                    max="500000" 
-                                   placeholder="Min ₦500 - Max ₦500,000" 
+                                   placeholder="Min ₦1,000 - Max ₦500,000" 
                                    required 
                                    class="w-full rounded-2xl border-2 border-slate-200 pl-10 pr-4 py-3.5 text-lg font-black text-slate-900 focus:ring-0 focus:border-[#0d9488] transition">
                         </div>
@@ -1488,8 +1487,8 @@ function utilitiesApp() {
                 this.electricity.errorMessage = 'Please enter a valid meter number.';
                 return;
             }
-            if (!this.electricity.amount || this.electricity.amount < 500) {
-                alert('Please enter a valid amount (Min ₦500).');
+            if (!this.electricity.amount || Number(this.electricity.amount) < 1000) {
+                alert('Please enter a valid amount (Min ₦1,000).');
                 return;
             }
 

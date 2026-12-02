@@ -33,7 +33,7 @@ class UtilityPricingService
         'utility_electricity_enabled' => '1',
         'utility_electricity_fee_mode' => 'fixed', // 'fixed', 'percent', 'none'
         'utility_electricity_fee_value' => '100.0', // ₦100 flat convenience fee
-        'utility_electricity_min_amount' => '500.0',
+        'utility_electricity_min_amount' => '1000.0',
         'utility_electricity_max_amount' => '500000.0',
 
         // Betting
@@ -330,7 +330,7 @@ class UtilityPricingService
         $enabled = (int) $this->getSetting('utility_electricity_enabled', '1') === 1;
         $feeMode = $this->getSetting('utility_electricity_fee_mode', 'fixed');
         $feeVal = (float) $this->getSetting('utility_electricity_fee_value', '100.0');
-        $min = (float) $this->getSetting('utility_electricity_min_amount', '500.0');
+        $min = max(1000.0, (float) $this->getSetting('utility_electricity_min_amount', '1000.0'));
         $max = (float) $this->getSetting('utility_electricity_max_amount', '500000.0');
 
         if ($amountNgn < $min || $amountNgn > $max) {
