@@ -220,3 +220,4 @@ class BulkEmailCampaignServiceTest extends TestCase
         $this->assertStringContainsString('Hello', $clean);
     }
 }
+

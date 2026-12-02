@@ -39,3 +39,4 @@ class SendCampaignEmailJob implements ShouldQueue
         $service->refreshCampaignStats($recipient->campaign);
     }
 }
+

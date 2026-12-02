@@ -17,3 +17,4 @@ class EmailSuppression extends Model
         'suppressed_at' => 'datetime',
     ];
 }
+

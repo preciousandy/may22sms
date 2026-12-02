@@ -123,3 +123,4 @@ class ResendWebhookController extends Controller
         return false;
     }
 }
+

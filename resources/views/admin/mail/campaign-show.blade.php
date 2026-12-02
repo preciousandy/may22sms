@@ -296,3 +296,4 @@ function campaignLiveMonitor(id, status, progress, sent, delivered, pending, fai
 }
 </script>
 @endsection
+

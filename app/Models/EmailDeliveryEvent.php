@@ -26,3 +26,4 @@ class EmailDeliveryEvent extends Model
         'created_at' => 'datetime',
     ];
 }
+

@@ -23,3 +23,4 @@ class EmailQueueLog extends Model
         'created_at' => 'datetime',
     ];
 }
+

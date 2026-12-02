@@ -88,3 +88,4 @@ class EmailCampaign extends Model
         return now()->addDays(max(0, $daysRemaining - 1))->format('M j, Y');
     }
 }
+

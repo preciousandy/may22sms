@@ -38,3 +38,4 @@ class ProcessEmailCampaignsCommand extends Command
         return self::SUCCESS;
     }
 }
+

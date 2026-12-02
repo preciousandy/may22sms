@@ -991,3 +991,4 @@ function bulkEmailDashboard(initialTab, templates) {
 }
 </script>
 @endsection
+

@@ -20,3 +20,4 @@ class EmailSetting extends Model
         static::updateOrCreate(['key' => $key], ['value' => $value]);
     }
 }
+

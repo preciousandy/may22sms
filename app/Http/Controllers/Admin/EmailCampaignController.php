@@ -530,3 +530,4 @@ class EmailCampaignController extends Controller
             ->with('success', "Removed {$email} from the suppression list.");
     }
 }
+

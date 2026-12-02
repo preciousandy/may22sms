@@ -23,3 +23,4 @@ class EmailTemplate extends Model
         'is_system_default' => 'boolean',
     ];
 }
+
