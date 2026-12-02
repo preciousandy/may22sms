@@ -1501,12 +1501,13 @@ function utilitiesApp() {
             }
 
             const rechargeAmount = Number(this.electricity.amount);
-            const feeMethod = this.pricingSettings.utility_electricity_fee_method || 'fixed';
+            const feeMode = this.pricingSettings.utility_electricity_fee_mode || 'fixed';
+            const feeVal = Number(this.pricingSettings.utility_electricity_fee_value ?? 100);
             let feeNgn = 0;
-            if (feeMethod === 'fixed') {
-                feeNgn = Number(this.pricingSettings.utility_electricity_fee_fixed ?? 100);
-            } else if (feeMethod === 'percent') {
-                feeNgn = Math.round(((rechargeAmount * Number(this.pricingSettings.utility_electricity_fee_percent ?? 0)) / 100) * 100) / 100;
+            if (feeMode === 'fixed') {
+                feeNgn = feeVal;
+            } else if (feeMode === 'percent') {
+                feeNgn = Math.round(((rechargeAmount * feeVal) / 100) * 100) / 100;
             }
             const totalCustomerCharge = rechargeAmount + feeNgn;
 
@@ -1550,12 +1551,13 @@ function utilitiesApp() {
             }
 
             const depositAmount = Number(this.betting.amount);
-            const feeMethod = this.pricingSettings.utility_betting_fee_method || 'percent';
+            const feeMode = this.pricingSettings.utility_betting_fee_mode || 'percent';
+            const feeVal = Number(this.pricingSettings.utility_betting_fee_value ?? 1.5);
             let feeNgn = 0;
-            if (feeMethod === 'percent') {
-                feeNgn = Math.round(((depositAmount * Number(this.pricingSettings.utility_betting_fee_percent ?? 1.5)) / 100) * 100) / 100;
-            } else if (feeMethod === 'fixed') {
-                feeNgn = Number(this.pricingSettings.utility_betting_fee_fixed ?? 0);
+            if (feeMode === 'percent') {
+                feeNgn = Math.round(((depositAmount * feeVal) / 100) * 100) / 100;
+            } else if (feeMode === 'fixed') {
+                feeNgn = feeVal;
             }
             const totalCustomerCharge = depositAmount + feeNgn;
 

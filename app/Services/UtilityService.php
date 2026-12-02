@@ -127,9 +127,11 @@ class UtilityService
             }
 
             // Debit wallet
+            $debitUsd = ($availableUsd < $amountUsd) ? $availableUsd : $amountUsd;
+
             $this->walletService->debit(
                 $lockedUser,
-                $amountUsd,
+                $debitUsd,
                 'utility_airtime',
                 $reference,
                 [
@@ -251,9 +253,11 @@ class UtilityService
                 throw new RuntimeException('Insufficient wallet balance to purchase this data bundle.');
             }
 
+            $debitUsd = ($availableUsd < $amountUsd) ? $availableUsd : $amountUsd;
+
             $this->walletService->debit(
                 $lockedUser,
-                $amountUsd,
+                $debitUsd,
                 'utility_data',
                 $reference,
                 [
@@ -368,13 +372,19 @@ class UtilityService
         ) {
             $lockedUser = User::lockForUpdate()->findOrFail($user->id);
 
-            if ((float) $lockedUser->walletBalance < $amountUsd) {
-                throw new RuntimeException('Insufficient wallet balance to pay this electricity bill.');
+            $availableUsd = (float) $lockedUser->walletBalance;
+            if ($availableUsd + 0.00001 < $amountUsd) {
+                $availableNgn = number_format(round($availableUsd * $rate, 2), 2);
+                $requiredNgn = number_format(round($sellingPriceNgn, 2), 2);
+                $feeNote = $feeNgn > 0 ? ' (incl. ₦' . number_format($feeNgn, 2) . ' fee)' : '';
+                throw new RuntimeException("Insufficient May22SMS wallet balance to pay this electricity bill. Required: ₦{$requiredNgn}{$feeNote}, Your Wallet: ₦{$availableNgn}.");
             }
+
+            $debitUsd = ($availableUsd < $amountUsd) ? $availableUsd : $amountUsd;
 
             $this->walletService->debit(
                 $lockedUser,
-                $amountUsd,
+                $debitUsd,
                 'utility_electricity',
                 $reference,
                 [
@@ -492,9 +502,11 @@ class UtilityService
                 throw new RuntimeException('Insufficient wallet balance to fund this betting wallet.');
             }
 
+            $debitUsd = ($availableUsd < $amountUsd) ? $availableUsd : $amountUsd;
+
             $this->walletService->debit(
                 $lockedUser,
-                $amountUsd,
+                $debitUsd,
                 'utility_betting',
                 $reference,
                 [
