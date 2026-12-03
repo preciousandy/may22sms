@@ -548,15 +548,122 @@ class BigiSubService
 
         $res = $this->request('POST', '/api/v2/bills/electricity/pay/', $payload);
 
-        // Extract token & units if present in response
-        if ($res['success'] && isset($res['data'])) {
-            $token = $res['data']['token'] ?? $res['data']['Token'] ?? $res['data']['purchased_code'] ?? null;
-            $units = $res['data']['units'] ?? $res['data']['Units'] ?? null;
-            $res['token'] = $token;
-            $res['units'] = $units;
+        // Extract token, units & provider ref recursively (BigiSub v2 nests these inside data.data or data)
+        if ($res['success'] && isset($res['data']) && is_array($res['data'])) {
+            $meta = $this->extractElectricityMetadata($res['data']);
+            $res['token'] = $meta['token'];
+            $res['units'] = $meta['units'];
+            if (!empty($meta['provider_reference'])) {
+                $res['provider_reference'] = $meta['provider_reference'];
+            }
         }
 
         return $res;
+    }
+
+    /**
+     * Recursively extract prepaid electricity token, units, and provider reference
+     * from any BigiSub / DisCo response payload structure.
+     */
+    public function extractElectricityMetadata(array $payload): array
+    {
+        $tokenKeys = [
+            'token', 'meter_token', 'metertoken', 'main_token', 'maintoken',
+            'purchased_code', 'purchasedcode', 'token_code', 'tokencode',
+            'recharge_token', 'rechargetoken', 'prepaid_token', 'prepaidtoken',
+            'electricity_token', 'credit_token', 'token_number', 'tokennumber',
+            'voucher', 'voucher_code', 'pin', 'kct1', 'code',
+        ];
+        $unitKeys = [
+            'units', 'unit', 'kwh', 'token_units', 'tokenunits',
+            'purchased_units', 'main_token_units', 'maintokenunits', 'energy',
+        ];
+        $refKeys = [
+            'ref', 'reference', 'order_id', 'transaction_id', 'trans_id', 'ident', 'request_id',
+        ];
+
+        $token = null;
+        $units = null;
+        $providerRef = null;
+        $candidateStrings = [];
+
+        $walk = function ($node) use (&$walk, &$token, &$units, &$providerRef, &$candidateStrings, $tokenKeys, $unitKeys, $refKeys): void {
+            if (!is_array($node)) {
+                return;
+            }
+            foreach ($node as $key => $val) {
+                $lk = strtolower(trim((string) $key));
+
+                if (is_array($val)) {
+                    $walk($val);
+                    continue;
+                }
+
+                if ($val === null || is_bool($val)) {
+                    continue;
+                }
+
+                $str = trim((string) $val);
+                if ($str === '') {
+                    continue;
+                }
+
+                if ($token === null && in_array($lk, $tokenKeys, true)) {
+                    // Ignore short HTTP/status codes accidentally stored under "code"
+                    if ($lk === 'code' && strlen(preg_replace('/[^0-9]/', '', $str)) < 12) {
+                        continue;
+                    }
+                    // Strip leading "Token:" label if provider prefixed it
+                    $cleaned = preg_replace('/^(?:token|pin|code)\s*[:#-]*\s*/i', '', $str);
+                    if ($cleaned !== '') {
+                        $token = trim($cleaned);
+                    }
+                }
+
+                if ($units === null && in_array($lk, $unitKeys, true)) {
+                    $units = $str;
+                }
+
+                if ($providerRef === null && in_array($lk, $refKeys, true)) {
+                    $providerRef = $str;
+                }
+
+                if (in_array($lk, ['message', 'msg', 'description', 'response', 'token_message', 'remark', 'details'], true)) {
+                    $candidateStrings[] = $str;
+                }
+            }
+        };
+
+        $walk($payload);
+
+        // Fallback: parse token & units out of message/description text (e.g. "Token: 1234-5678-9012-3456-7890")
+        if ($token === null) {
+            foreach ($candidateStrings as $text) {
+                if (preg_match('/(?:token|pin|code)\s*[:=#-]?\s*([0-9][0-9\-\s]{14,26}[0-9])/i', $text, $m)) {
+                    $token = trim($m[1]);
+                    break;
+                }
+                if (preg_match('/\b(\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})\b/', $text, $m)) {
+                    $token = trim($m[1]);
+                    break;
+                }
+            }
+        }
+
+        if ($units === null) {
+            foreach ($candidateStrings as $text) {
+                if (preg_match('/(\d+(?:\.\d+)?\s*kwh)/i', $text, $m)) {
+                    $units = trim($m[1]);
+                    break;
+                }
+            }
+        }
+
+        return [
+            'token' => $token,
+            'units' => $units,
+            'provider_reference' => $providerRef,
+        ];
     }
 
     /**
@@ -607,6 +714,12 @@ class BigiSubService
             }
 
             $name = !empty(trim((string) $name)) ? trim((string) $name) : 'Verified Bettor';
+            $validationRef = $inner['validation_reference']
+                ?? $inner['validation_ref']
+                ?? $data['validation_reference']
+                ?? $data['validation_ref']
+                ?? null;
+            $requiresValidationRef = (bool) ($inner['requires_validation_ref'] ?? $data['requires_validation_ref'] ?? !empty($validationRef));
 
             return [
                 'success' => true,
@@ -614,6 +727,10 @@ class BigiSubService
                 'name' => $name,
                 'customer_id' => $cleanCustomer,
                 'platform' => $cleanPlatform,
+                'validation_reference' => $validationRef ? trim((string) $validationRef) : null,
+                'requires_validation_ref' => $requiresValidationRef,
+                'min_amount' => isset($inner['min_amount']) ? (float) $inner['min_amount'] : null,
+                'max_amount' => isset($inner['max_amount']) ? (float) $inner['max_amount'] : null,
                 'raw' => $data,
             ];
         }
@@ -626,6 +743,8 @@ class BigiSubService
                 'name' => 'PUNTER-' . strtoupper(substr($cleanCustomer, -4)) . ' (' . strtoupper($cleanPlatform) . ')',
                 'customer_id' => $cleanCustomer,
                 'platform' => $cleanPlatform,
+                'validation_reference' => null,
+                'requires_validation_ref' => false,
                 'is_demo' => true,
             ];
         }
@@ -636,7 +755,7 @@ class BigiSubService
         ];
     }
 
-    public function fundBetting(string $platform, string $customerId, float $amountNgn, string $reference): array
+    public function fundBetting(string $platform, string $customerId, float $amountNgn, string $reference, ?string $validationReference = null): array
     {
         $cleanPlatform = strtolower(trim($platform));
         $billerCode = $this->normalizeBettingBillerCode($cleanPlatform);
@@ -662,7 +781,6 @@ class BigiSubService
 
         $payload = [
             'biller_code' => $billerCode,
-            'platform' => $billerCode,
             'customer_id' => $cleanCustomer,
             'amount' => (int) round($amountNgn),
             'pin' => $this->pin,
@@ -670,7 +788,19 @@ class BigiSubService
             'ref' => $reference,
         ];
 
-        return $this->request('POST', '/api/v2/betting/fund/', $payload);
+        if (!empty($validationReference)) {
+            $payload['validation_reference'] = trim($validationReference);
+        }
+
+        $res = $this->request('POST', '/api/v2/betting/fund/', $payload);
+        if ($res['success'] && isset($res['data']) && is_array($res['data'])) {
+            $meta = $this->extractElectricityMetadata($res['data']);
+            if (!empty($meta['provider_reference'])) {
+                $res['provider_reference'] = $meta['provider_reference'];
+            }
+        }
+
+        return $res;
     }
 
     /**

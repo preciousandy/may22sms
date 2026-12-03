@@ -468,12 +468,18 @@ class UtilityService
         }
 
         $customerName = trim((string) ($data['customer_name'] ?? ''));
-        if (empty($customerName)) {
+        $validationReference = trim((string) ($data['validation_reference'] ?? ''));
+        if (empty($customerName) || empty($validationReference)) {
             $verifyRes = $this->bigiSubService->verifyBettingCustomer($platform, $customerId);
             if (!$verifyRes['success']) {
                 throw new InvalidArgumentException($verifyRes['message'] ?? 'Could not verify betting account ID.');
             }
-            $customerName = $verifyRes['customer_name'] ?? 'Verified Bettor';
+            if (empty($customerName)) {
+                $customerName = $verifyRes['customer_name'] ?? 'Verified Bettor';
+            }
+            if (empty($validationReference) && !empty($verifyRes['validation_reference'])) {
+                $validationReference = (string) $verifyRes['validation_reference'];
+            }
         }
 
         $amountNgn = (float) ($data['amount'] ?? 0); // Requested funding amount
@@ -558,6 +564,7 @@ class UtilityService
                     'platform' => $platform,
                     'customer_id' => $customerId,
                     'customer_name' => $customerName,
+                    'validation_reference' => $validationReference ?: null,
                     'amount' => $amountNgn,
                     'amount_ngn' => $amountNgn,
                 ],
@@ -565,7 +572,7 @@ class UtilityService
         });
 
         // Dispatch to provider with ONLY the funding amount $amountNgn (NOT including the processing fee)
-        $res = $this->bigiSubService->fundBetting($platform, $customerId, $amountNgn, $reference);
+        $res = $this->bigiSubService->fundBetting($platform, $customerId, $amountNgn, $reference, $validationReference ?: null);
 
         return $this->finalizeTransaction($tx, $res, $amountUsd, 'Betting wallet top-up');
     }
@@ -576,15 +583,23 @@ class UtilityService
      */
     protected function finalizeTransaction(UtilityTransaction $tx, array $res, float $amountUsd, string $serviceLabel): UtilityTransaction
     {
-        $tx->response_payload = $res['raw'] ?? $res;
-        $tx->provider_reference = $res['data']['ref'] ?? ($res['data']['ident'] ?? ($res['data']['id'] ?? null));
+        $rawPayload = is_array($res['raw'] ?? null) ? $res['raw'] : (is_array($res['data'] ?? null) ? $res['data'] : $res);
+        $extracted = is_array($rawPayload) ? $this->bigiSubService->extractElectricityMetadata($rawPayload) : ['token' => null, 'units' => null, 'provider_reference' => null];
+
+        $tx->response_payload = $rawPayload;
+        $tx->provider_reference = $res['provider_reference']
+            ?? $extracted['provider_reference']
+            ?? ($res['data']['ref'] ?? ($res['data']['ident'] ?? ($res['data']['id'] ?? null)));
         $tx->provider_status = $res['status'] ?? null;
 
-        if (!empty($res['token'])) {
-            $tx->token = (string) $res['token'];
+        $resolvedToken = !empty($res['token']) ? (string) $res['token'] : ($extracted['token'] ?? null);
+        $resolvedUnits = !empty($res['units']) ? (string) $res['units'] : ($extracted['units'] ?? null);
+
+        if (!empty($resolvedToken)) {
+            $tx->token = $resolvedToken;
         }
-        if (!empty($res['units'])) {
-            $tx->units = (string) $res['units'];
+        if (!empty($resolvedUnits)) {
+            $tx->units = $resolvedUnits;
         }
 
         // 1. Success

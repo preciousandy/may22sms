@@ -761,7 +761,7 @@
                             @foreach($supportedBetting as $code => $platform)
                                 <label class="p-3.5 rounded-2xl border-2 cursor-pointer flex flex-col items-center justify-center text-center transition active:scale-95"
                                        :class="betting.platform === '{{ $code }}' ? 'border-[#0d9488] bg-teal-50 text-teal-800' : 'border-slate-100 hover:border-slate-200 bg-slate-50/50 text-slate-800'">
-                                    <input type="radio" name="platform" value="{{ $code }}" x-model="betting.platform" @change="betting.verified = false; betting.customerName = ''" class="sr-only">
+                                    <input type="radio" name="platform" value="{{ $code }}" x-model="betting.platform" @change="betting.verified = false; betting.customerName = ''; betting.validationReference = ''; betting.errorMessage = ''" class="sr-only">
                                     <svg class="w-5 h-5 mb-1.5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><circle cx="12" cy="12" r="5" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
                                     <span class="text-xs font-black">{{ $platform['name'] }}</span>
                                 </label>
@@ -779,7 +779,7 @@
                             <input type="text" 
                                    name="customer_id" 
                                    x-model="betting.customerId" 
-                                   @input="betting.verified = false; betting.customerName = ''; betting.errorMessage = ''"
+                                   @input="betting.verified = false; betting.customerName = ''; betting.validationReference = ''; betting.errorMessage = ''"
                                    :placeholder="getBettingPlaceholder()" 
                                    required 
                                    class="flex-1 rounded-2xl border-2 border-slate-200 px-4 py-3.5 text-base font-bold text-slate-900 focus:ring-0 focus:border-[#0d9488] transition">
@@ -803,8 +803,9 @@
                             <span x-text="getBettingHelperText()"></span>
                         </div>
 
-                        <!-- Hidden form field for customer name -->
+                        <!-- Hidden form fields for customer name & validation reference -->
                         <input type="hidden" name="customer_name" :value="betting.customerName">
+                        <input type="hidden" name="validation_reference" :value="betting.validationReference">
 
                         <!-- Inline Verification Error Alert -->
                         <div x-show="betting.errorMessage" 
@@ -818,8 +819,7 @@
                                 <div class="text-[11px] text-rose-700/90 pt-1 leading-relaxed">
                                     <strong>Troubleshooting:</strong><br>
                                     • <strong>SportyBet / MSport:</strong> Enter your registered Nigerian phone number (e.g. <code class="bg-rose-100 text-rose-900 px-1 py-0.5 rounded font-mono font-bold">080...</code> or <code class="bg-rose-100 text-rose-900 px-1 py-0.5 rounded font-mono font-bold">090...</code>).<br>
-                                    • <strong>Bet9ja / BetKing / 1xBet:</strong> Enter your numerical User / Account ID from your betting profile.<br>
-                                    • <strong>Sandbox Testing:</strong> Use test account ID <code class="bg-rose-100 text-rose-900 px-1.5 py-0.5 rounded font-mono font-bold">10482941</code> or <code class="bg-rose-100 text-rose-900 px-1.5 py-0.5 rounded font-mono font-bold">9847291</code>.
+                                    • <strong>Bet9ja / BetKing / 1xBet:</strong> Enter your numerical User / Account ID from your betting profile.
                                 </div>
                             </div>
                         </div>
@@ -1135,6 +1135,7 @@ function utilitiesApp() {
             platform: 'sportybet',
             customerId: '',
             customerName: '',
+            validationReference: '',
             verified: false,
             errorMessage: '',
             amount: 1000,
@@ -1378,12 +1379,14 @@ function utilitiesApp() {
                 const data = await res.json();
                 if (res.ok && data.success) {
                     this.betting.customerName = data.customer_name || data.name || 'Verified Bettor';
+                    this.betting.validationReference = data.validation_reference || '';
                     this.betting.verified = true;
                     this.betting.errorMessage = '';
                     return true;
                 } else {
                     this.betting.verified = false;
                     this.betting.customerName = '';
+                    this.betting.validationReference = '';
                     this.betting.errorMessage = data.message || 'Could not verify betting account ID.';
                     return false;
                 }
@@ -1570,7 +1573,9 @@ function utilitiesApp() {
                 customerName: this.betting.customerName || 'Verified Bettor',
                 faceValueNgn: depositAmount,
                 feeNgn: feeNgn,
-                feeLabel: 'Processing Fee (' + (feeMethod === 'percent' ? (this.pricingSettings.utility_betting_fee_percent ?? '1.5') + '%' : 'Fixed') + '):',
+                feeLabel: feeMode === 'none'
+                    ? 'Processing Fee:'
+                    : 'Processing Fee (' + (feeMode === 'percent' ? feeVal + '%' : 'Fixed') + '):',
                 discountNgn: 0,
                 amountNgn: totalCustomerCharge,
                 actionType: 'betting',
@@ -1617,6 +1622,7 @@ function utilitiesApp() {
                     platform: this.betting.platform,
                     customer_id: this.betting.customerId,
                     customer_name: this.betting.customerName,
+                    validation_reference: this.betting.validationReference || '',
                     amount: this.betting.amount,
                 };
             }

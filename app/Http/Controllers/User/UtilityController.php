@@ -240,6 +240,8 @@ class UtilityController extends Controller
             'name' => $res['customer_name'],
             'customer_id' => $res['customer_id'],
             'platform' => $res['platform'],
+            'validation_reference' => $res['validation_reference'] ?? null,
+            'requires_validation_ref' => (bool) ($res['requires_validation_ref'] ?? false),
         ]);
     }
 
@@ -499,6 +501,7 @@ class UtilityController extends Controller
             'platform' => 'required|string',
             'customer_id' => 'required|string|min:3|max:50',
             'customer_name' => 'nullable|string',
+            'validation_reference' => 'nullable|string|max:120',
             'amount' => 'required|numeric|min:100|max:500000',
         ]);
 
@@ -599,6 +602,28 @@ class UtilityController extends Controller
         $tx = UtilityTransaction::where('reference', $reference)
             ->where('user_id', $user->id)
             ->firstOrFail();
+
+        // Auto-extract & backfill token / units / provider_reference from saved response_payload
+        // so existing electricity receipts immediately show their prepaid token!
+        if (is_array($tx->response_payload) && ($tx->service_type === 'electricity' || empty($tx->provider_reference))) {
+            $meta = $this->bigiSubService->extractElectricityMetadata($tx->response_payload);
+            $dirty = false;
+            if ($tx->service_type === 'electricity' && empty($tx->token) && !empty($meta['token'])) {
+                $tx->token = $meta['token'];
+                $dirty = true;
+            }
+            if ($tx->service_type === 'electricity' && empty($tx->units) && !empty($meta['units'])) {
+                $tx->units = $meta['units'];
+                $dirty = true;
+            }
+            if (empty($tx->provider_reference) && !empty($meta['provider_reference'])) {
+                $tx->provider_reference = $meta['provider_reference'];
+                $dirty = true;
+            }
+            if ($dirty) {
+                $tx->save();
+            }
+        }
 
         return view('user.utilities.receipt', compact('tx'));
     }

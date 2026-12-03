@@ -360,7 +360,7 @@
                         <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">4. Betting Wallet Top-Up Processing Fee</h4>
                     </div>
                     <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" name="utility_betting_enabled" value="1" {{ (int)($pricingSettings['utility_betting_enabled'] ?? 0) === 1 ? 'checked' : '' }} class="rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
+                        <input type="checkbox" name="utility_betting_enabled" value="1" {{ (int)($pricingSettings['utility_betting_enabled'] ?? 1) === 1 ? 'checked' : '' }} class="rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
                         <span>Service Active</span>
                     </label>
                 </div>

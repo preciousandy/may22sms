@@ -37,7 +37,7 @@ class UtilityPricingService
         'utility_electricity_max_amount' => '500000.0',
 
         // Betting
-        'utility_betting_enabled' => '0', // Keep disabled until verified
+        'utility_betting_enabled' => '1',
         'utility_betting_fee_mode' => 'percent', // 'percent', 'fixed', 'none'
         'utility_betting_fee_value' => '1.5', // 1.5% processing fee
         'utility_betting_min_amount' => '100.0',
@@ -393,7 +393,7 @@ class UtilityPricingService
     public function calculateBettingPricing(float $amountNgn): array
     {
         $rate = $this->getExchangeRate();
-        $enabled = (int) $this->getSetting('utility_betting_enabled', '0') === 1;
+        $enabled = (int) $this->getSetting('utility_betting_enabled', '1') === 1;
         $feeMode = $this->getSetting('utility_betting_fee_mode', 'percent');
         $feeVal = (float) $this->getSetting('utility_betting_fee_value', '1.5');
         $min = (float) $this->getSetting('utility_betting_min_amount', '100.0');

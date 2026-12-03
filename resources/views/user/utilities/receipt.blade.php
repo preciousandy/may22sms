@@ -76,26 +76,40 @@
         </div>
 
         <!-- Token Box if Electricity -->
-        @if($tx->token)
-            <div class="m-6 p-5 rounded-2xl bg-amber-50 border-2 border-amber-300/80 text-center relative">
-                <div class="text-[11px] font-black uppercase tracking-wider text-amber-800 flex items-center justify-center gap-1.5">
-                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        @if($tx->service_type === 'electricity' && !empty($tx->token))
+            <div class="m-6 p-5 rounded-2xl border-2 text-center relative" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #f59e0b;">
+                <div class="text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5" style="color: #92400e;">
+                    <svg class="w-4 h-4" style="color: #d97706;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     <span>Prepaid Electricity Recharge Token</span>
                 </div>
-                <div id="meter-token-display" class="font-mono text-2xl sm:text-3xl font-black text-slate-900 tracking-wider my-2 select-all">
+                <div id="meter-token-display" class="font-mono text-2xl sm:text-3xl font-black tracking-widest my-2.5 select-all break-all" style="color: #0f172a;">
                     {{ $tx->token }}
                 </div>
-                <p class="text-[11px] text-amber-700 font-medium">
-                    Enter this token directly into your prepaid meter keypad and press the blue or enter button.
+                @if($tx->units)
+                    <div class="inline-block px-3 py-1 rounded-full text-xs font-black mb-2" style="background: #dcfce7; color: #166534;">
+                        ⚡ Units Vended: {{ $tx->units }}
+                    </div>
+                @endif
+                <p class="text-[11px] font-semibold" style="color: #92400e;">
+                    Enter this token directly into your prepaid meter keypad and press Enter / Blue button.
                 </p>
                 <div class="mt-3 no-print">
-                    <button type="button" 
-                            onclick="navigator.clipboard.writeText('{{ $tx->token }}'); alert('Token copied to clipboard!')"
-                            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-sm transition">
+                    <button type="button"
+                            id="copy-token-btn"
+                            onclick="copyMeterToken(@js($tx->token))"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-extrabold text-xs uppercase tracking-wider shadow-sm transition cursor-pointer"
+                            style="background: #d97706; color: #ffffff;">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        Copy Token
+                        <span id="copy-token-label">Copy Token</span>
                     </button>
                 </div>
+            </div>
+        @elseif($tx->service_type === 'electricity' && $tx->status === 'completed' && ($tx->meter_type ?? 'prepaid') === 'prepaid')
+            <div class="m-6 p-4 rounded-2xl border text-center" style="background: #fefce8; border-color: #fde047; color: #854d0e;">
+                <div class="text-xs font-black uppercase tracking-wider">⚡ Electricity Payment Confirmed</div>
+                <p class="text-[11px] font-semibold mt-1">
+                    Your power company accepted this payment. If the token was not returned instantly in the API response, check the SMS sent to your registered phone number or contact support with reference <span class="font-mono font-bold">{{ $tx->reference }}</span>.
+                </p>
             </div>
         @endif
 
@@ -137,10 +151,20 @@
                 @endif
             </div>
 
-            @if($tx->units)
-                <div class="pb-4 border-b border-slate-100">
-                    <div class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Units (kWh)</div>
-                    <div class="font-extrabold text-slate-900 mt-0.5">{{ $tx->units }}</div>
+            @if($tx->token || $tx->units)
+                <div class="grid grid-cols-2 gap-4 pb-4 border-b border-slate-100">
+                    @if($tx->token)
+                        <div>
+                            <div class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Meter Token</div>
+                            <div class="font-mono font-black text-emerald-600 text-sm mt-0.5 select-all">{{ $tx->token }}</div>
+                        </div>
+                    @endif
+                    @if($tx->units)
+                        <div>
+                            <div class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Units (kWh)</div>
+                            <div class="font-extrabold text-slate-900 mt-0.5">{{ $tx->units }}</div>
+                        </div>
+                    @endif
                 </div>
             @endif
 
@@ -183,6 +207,25 @@
     </div>
 
 </div>
+
+<script>
+function copyMeterToken(token) {
+    const label = document.getElementById('copy-token-label');
+    const done = () => {
+        if (label) {
+            label.textContent = 'Copied!';
+            setTimeout(() => { label.textContent = 'Copy Token'; }, 2000);
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(token).then(done).catch(() => {
+            window.prompt('Copy your meter token:', token);
+        });
+    } else {
+        window.prompt('Copy your meter token:', token);
+    }
+}
+</script>
 
 <style>
 @media print {
