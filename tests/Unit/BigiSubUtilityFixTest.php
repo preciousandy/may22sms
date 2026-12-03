@@ -98,6 +98,22 @@ class BigiSubUtilityFixTest extends TestCase
                 && ($request['validation_reference'] ?? null) === 'BIGI-VR-XYZ123'
                 && ($request['biller_code'] ?? null) === 'biller-sporty-bet';
         });
+
+        // End-to-end test through UtilityService::processBettingFunding()
+        $user = \App\Models\User::factory()->create([
+            'walletBalance' => 10.0,
+            'account_status' => 'active',
+        ]);
+        $tx = app(\App\Services\UtilityService::class)->processBettingFunding($user, [
+            'platform' => 'sportybet',
+            'customer_id' => '08077406889',
+            'customer_name' => 'ANDY PRECIOUS',
+            'validation_reference' => 'BIGI-VR-XYZ123',
+            'amount' => 1000,
+        ]);
+
+        $this->assertSame('completed', $tx->status);
+        $this->assertSame('BET-ORD-555', $tx->provider_reference);
     }
 }
 

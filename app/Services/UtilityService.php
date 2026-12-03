@@ -504,7 +504,7 @@ class UtilityService
 
         $tx = DB::transaction(function () use (
             $user, $reference, $platform, $supportedPlatforms, $customerId, 
-            $customerName, $amountNgn, $amountUsd, $feeNgn, $sellingPriceNgn, 
+            $customerName, $validationReference, $amountNgn, $amountUsd, $feeNgn, $sellingPriceNgn, 
             $providerCostNgn, $providerCostUsd, $profitNgn, $profitUsd, $rate, 
             $snapshot, $ip, $userAgent
         ) {
