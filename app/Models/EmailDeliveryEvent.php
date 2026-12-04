@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmailDeliveryEvent extends Model
 {
@@ -25,5 +26,15 @@ class EmailDeliveryEvent extends Model
         'event_at' => 'datetime',
         'created_at' => 'datetime',
     ];
+
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(EmailCampaign::class, 'email_campaign_id');
+    }
+
+    public function recipient(): BelongsTo
+    {
+        return $this->belongsTo(EmailCampaignRecipient::class, 'email_campaign_recipient_id');
+    }
 }
 

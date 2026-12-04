@@ -219,5 +219,28 @@ class BulkEmailCampaignServiceTest extends TestCase
         $this->assertStringNotContainsString('javascript:', $clean);
         $this->assertStringContainsString('Hello', $clean);
     }
+
+    public function test_admin_campaign_pages_render_without_errors(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'account_status' => 'active',
+        ]);
+
+        Http::fake([
+            'https://api.resend.com/domains' => Http::response(['data' => [['name' => 'may22sim.com', 'status' => 'verified']]], 200),
+        ]);
+
+        $campaign = $this->service->createCampaign([
+            'name' => 'Render Verification Campaign',
+            'subject' => 'Hello {{name}}',
+            'body_html' => '<p>Body text</p>',
+            'audience_type' => 'all_eligible',
+        ], $admin->id);
+
+        $this->actingAs($admin)->get('/admin/mail/campaigns')->assertOk()->assertSee('Render Verification Campaign');
+        $this->actingAs($admin)->get("/admin/mail/campaigns/{$campaign->id}")->assertOk()->assertSee('Render Verification Campaign');
+        $this->actingAs($admin)->get("/admin/mail/campaigns/{$campaign->id}/stats")->assertOk()->assertJsonPath('status', 'sending');
+    }
 }
 
