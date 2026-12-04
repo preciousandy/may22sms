@@ -267,7 +267,7 @@ class EmailCampaignController extends Controller
             'skipped_count' => $campaign->skipped_count,
             'current_batch_number' => $campaign->current_batch_number,
             'progress_percent' => $campaign->progressPercent(),
-            'estimated_completion' => optional($campaign->estimatedCompletionDate($effectiveDailyLimit))->format('M d, Y'),
+            'estimated_completion' => $campaign->estimatedCompletionDate($effectiveDailyLimit),
             'quota' => $this->service->getQuotaStatus(),
         ]);
     }

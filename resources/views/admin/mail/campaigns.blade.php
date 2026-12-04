@@ -328,7 +328,7 @@
                                     @if($camp->status === 'completed')
                                         <span class="text-emerald-700">{{ optional($camp->completed_at)->format('M d, Y') ?? 'Done' }}</span>
                                     @elseif($eta)
-                                        <span>{{ $eta->format('M d, Y') }}</span>
+                                        <span>{{ $eta }}</span>
                                         <p class="text-[10px] text-gray-400">{{ max(1, (int) ceil($camp->pending_count / max(1, $effLimit))) }} day(s) left</p>
                                     @else
                                         <span class="text-gray-400">—</span>

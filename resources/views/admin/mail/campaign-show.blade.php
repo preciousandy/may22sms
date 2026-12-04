@@ -48,7 +48,7 @@
                     Audience: {{ str_replace('_', ' ', strtoupper($campaign->audience_type)) }}
                     • Daily Limit: {{ number_format($effectiveDailyLimit) }}/day
                     • Batch #<span x-text="batchNum"></span>
-                    • Est. Completion: {{ $estimatedCompletion ? $estimatedCompletion->format('M d, Y') : ($campaign->status === 'completed' ? 'Completed' : 'Pending') }}
+                    • Est. Completion: {{ $estimatedCompletion ?: ($campaign->status === 'completed' ? 'Completed' : 'Pending') }}
                 </p>
             </div>
 
